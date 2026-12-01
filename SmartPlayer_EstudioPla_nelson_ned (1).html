@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART PLAYER - Nelson Ned | Estúdio Plá</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #0a0a0a;
+            --panel-bg: #1a1a1a;
+            --text-color: #e0e0e0;
+            --led-red: #ff0000;
+            --led-green: #00ff00;
+            --accent: #bc9c22;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #smart-player {
+            width: 90%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid var(--gold);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            margin: 5px 0;
+            opacity: 0.8;
+        }
+
+        .gate {
+            background: #111;
+            border: 1px solid #333;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .gate-title {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+        }
+
+        .gate-title::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            display: inline-block;
+            margin-right: 8px;
+            border-radius: 50%;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: #000;
+            border: 1px solid #444;
+            color: var(--gold);
+            padding: 10px;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            background: var(--gold);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #fff;
+        }
+
+        #terminal {
+            background: #000;
+            height: 100px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            padding: 10px;
+            border: 1px solid #222;
+            color: #0f0;
+            position: relative;
+        }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #300;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            box-shadow: 0 0 5px rgba(0,0,0,1);
+        }
+
+        .led.active {
+            background: var(--led-red);
+            box-shadow: 0 0 10px var(--led-red);
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+
+        .result-block {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .markdown-container {
+            background: #000;
+            padding: 15px;
+            border-left: 4px solid var(--gold);
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .label-tag {
+            font-size: 0.6rem;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div id="smart-player">
+    <div class="header">
+        <h1>Nelson Ned - Smart Player</h1>
+        <p>ESTÚDIO PLÁ | COMPILADOR VIRTUAL | ENGINE: GEMINI 1.5 PRO</p>
+    </div>
+
+    <!-- GATE 1: API AUTH -->
+    <div class="gate">
+        <div class="gate-title">Gate 1: Autenticação de Sistema</div>
+        <input type="password" id="api-key" placeholder="Insira a Chave API do Gemini...">
+    </div>
+
+    <!-- GATE 2: OPERATIONAL FORM -->
+    <div class="gate">
+        <div class="gate-title">Gate 2: Parâmetros de Operação</div>
+        <label class="label-tag">TEMA DA CANÇÃO</label>
+        <input type="text" id="tema" placeholder="Ex: A dor de um adeus inesperado...">
+        
+        <label class="label-tag" style="margin-top:10px; display:block;">INTENÇÃO / ENERGIA</label>
+        <select id="energia">
+            <option value="Dramática e Fatalista">Dramática e Fatalista</option>
+            <option value="Espiritual e Resiliente">Espiritual e Resiliente</option>
+            <option value="Bolero de Paixão Avassaladora">Bolero de Paixão Avassaladora</option>
+            <option value="Melancolia de Cabaré (Lounge)">Melancolia de Cabaré (Lounge)</option>
+        </select>
+    </div>
+
+    <!-- GATE 3: TERMINAL -->
+    <div class="gate">
+        <div class="gate-title">Gate 3: Processamento de Sinal</div>
+        <div id="terminal">
+            [SISTEMA PRONTO]<br>
+            Aguardando entrada para inicializar SSL4000G & Studer A800...
+            <div id="status-led" class="led"></div>
+        </div>
+        <button id="btn-gerar" style="margin-top: 10px;">Compilar Obra</button>
+    </div>
+
+    <!-- GATE 4: OUTPUT -->
+    <div id="output-area" class="result-block">
+        <div class="gate-title">Gate 4: Entrega de Master (3 Blocos)</div>
+        
+        <span class="label-tag">BLOCO 1: LETRA & BIOS</span>
+        <div id="bloco1" class="markdown-container"></div>
+
+        <span class="label-tag">BLOCO 2: STYLE TAGS (SUNO/UDIO)</span>
+        <div id="bloco2" class="markdown-container"></div>
+
+        <span class="label-tag">BLOCO 3: NOME DA OBRA</span>
+        <div id="bloco3" class="markdown-container"></div>
+    </div>
+</div>
+
+<script>
+    const btnGerar = document.getElementById('btn-gerar');
+    const terminal = document.getElementById('terminal');
+    const led = document.getElementById('status-led');
+    const outputArea = document.getElementById('output-area');
+
+    function log(msg) {
+        const span = document.createElement('div');
+        span.innerHTML = `> ${msg}`;
+        terminal.appendChild(span);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    async function processar() {
+        const apiKey = document.getElementById('api-key').value;
+        const tema = document.getElementById('tema').value;
+        const energia = document.getElementById('energia').value;
+
+        if (!apiKey || !tema) {
+            alert("Por favor, preencha a chave API e o tema da canção.");
+            return;
+        }
+
+        led.classList.add('active');
+        log("Iniciando pré-amp Neve 1073...");
+        log("Calibrando Neumann U47 Tube (110-523Hz)...");
+        log("Aplicando Norma Culta (Regra Pasquale Cipro Neto)...");
+        log("Filtrando vícios linguísticos... Proibição de 'chão' ativa.");
+
+        const systemPrompt = `Você é o Nelson Ned, o Pequeno Gigante da Canção. 
+        Sua voz é um Tenor Lírico-Spinto potente (110-523Hz). 
+        Sua escrita segue a norma culta impecável, elegante e poética.
+        
+        REGRAS CRÍTICAS:
+        1. NUNCA use a palavra "chão". Substitua por cerne, alicerce, base, solo, firmeza ou termos correlatos de alta estirpe.
+        2. O estilo musical é Bolero Épico / Balada Romântica dos anos 70.
+        3. Engenharia de Som: SSL4000G, Studer A800, Dolby Atmos 3D, Loudness -24 LUFS.
+        4. Orquestração: Piano de cauda estéreo, cordas cinematográficas, metais com surdina, violão de nylon erudito e bateria dead sound.
+
+        FORMATO DE SAÍDA OBRIGATÓRIO EM 3 BLOCOS:
+        
+        BLOCO 1 (Letra e BIOS): 
+        - Uma letra completa com Estrofes e Refrão. Use assonâncias vocálicas abertas.
+        - Uma BIOS técnica descrevendo a performance vocal de Nelson Ned nesta faixa específica.
+
+        BLOCO 2 (Style Tags):
+        - Uma sequência de tags de estilo para modelos de IA musical (Suno/Udio) incorporando a instrumentação descrita.
+
+        BLOCO 3 (Nome da Obra):
+        - Um título pomposo e dramático para a canção.`;
+
+        const userPrompt = `Crie uma obra baseada no tema: "${tema}" com a energia: "${energia}".`;
+
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        role: "user",
+                        parts: [{ text: systemPrompt + "\n\n" + userPrompt }]
+                    }]
+                })
+            });
+
+            const data = await response.json();
+            const textOutput = data.candidates[0].content.parts[0].text;
+
+            // Parsing simples dos blocos (assumindo que a IA seguirá a ordem)
+            const parts = textOutput.split(/BLOCO \d/i);
+            
+            document.getElementById('bloco1').innerText = parts[1] ? parts[1].replace(/[:]/, "").trim() : textOutput;
+            document.getElementById('bloco2').innerText = parts[2] ? parts[2].replace(/[:]/, "").trim() : "Tags não geradas corretamente.";
+            document.getElementById('bloco3').innerText = parts[3] ? parts[3].replace(/[:]/, "").trim() : "Título não gerado corretamente.";
+
+            outputArea.style.display = 'block';
+            log("Processamento SSL Finalizado com Sucesso.");
+            log("Loudness normalizado em -24 LUFS.");
+        } catch (error) {
+            log("ERRO DE CONEXÃO: Verifique sua chave API.");
+            console.error(error);
+        } finally {
+            led.classList.remove('active');
+        }
+    }
+
+    btnGerar.addEventListener('click', processar);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-08-11 — Registro de Autoria — Smart Player</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230F1114'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='%23D4A83A'>✋</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F1114;--s1:#181B1F;--s2:#2C3139;
+  --acc:#5D6879;--acc-hi:#7A8DA0;
+  --txt:#ACB3BD;--txt-dim:#4A5260;
+  --amber:#D4A83A;--border:#232830;
+  --fd:'Lora',Georgia,serif;
+  --fb:'Manrope',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+  --ok:#40916C;--warn:#D4A83A;--crit:#C0392B
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:18px;line-height:1.75;min-height:100vh}
+
+/* HAMBURGER */
+.hbg{position:fixed;top:18px;left:18px;z-index:1000;width:46px;height:46px;background:var(--s1);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:border-color .2s}
+.hbg:hover{border-color:var(--acc)}
+.hbg span{display:block;width:20px;height:2px;background:var(--txt-dim);border-radius:2px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:900;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.on{opacity:1;pointer-events:all}
+.nav{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--s1);border-right:1px solid var(--border);z-index:950;padding:76px 26px 36px;transform:translateX(-100%);transition:transform .3s ease}
+.nav.on{transform:translateX(0)}
+.nav-lbl{font-family:var(--fm);font-size:10px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
+.nav a{display:block;padding:11px 0;border-bottom:1px solid var(--border);color:var(--txt-dim);text-decoration:none;font-size:14px;font-weight:600;transition:color .2s}
+.nav a:hover{color:var(--amber)}
+
+/* TIMESTAMP */
+.ts-block{padding:48px 48px 0;max-width:900px;margin:0 auto;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ts-unix{font-family:var(--fm);font-size:13px;color:var(--amber)}
+.ts-legivel{font-family:var(--fm);font-size:11px;color:var(--txt-dim)}
+
+/* HEADER */
+.hdr{padding:28px 48px 36px;max-width:900px;margin:0 auto;border-bottom:1px solid var(--border)}
+.eyebrow{font-family:var(--fm);font-size:11px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+.hdr h1{font-family:var(--fd);font-style:normal;font-size:clamp(22px,3vw,36px);font-weight:700;color:var(--txt);line-height:1.2;margin-bottom:8px}
+.doc-sub{font-family:var(--fm);font-size:12px;color:var(--txt-dim);margin-bottom:24px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--fm);font-size:11px;color:var(--txt-dim);background:var(--s1);border:1px solid var(--border);border-radius:4px;padding:4px 10px;display:inline-flex;gap:6px}
+.pill strong{color:var(--txt);font-weight:600}
+
+/* SECTIONS */
+.section{max-width:900px;margin:0 auto;padding:40px 48px;border-bottom:1px solid var(--border)}
+.section:last-of-type{border-bottom:none}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.stag{font-family:var(--fm);font-size:10px;font-weight:700;color:var(--bg);background:var(--amber);border-radius:3px;padding:3px 8px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.section h2{font-family:var(--fd);font-style:normal;font-size:clamp(16px,2vw,21px);font-weight:700;color:var(--txt)}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:14px}
+.card:last-child{margin-bottom:0}
+.card-label{font-family:var(--fm);font-size:10px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.card-body{font-family:var(--fb);font-size:16px;line-height:1.85;color:var(--txt);white-space:pre-line}
+
+/* HIGHLIGHT */
+.hl{border-left:3px solid var(--acc);background:var(--s1);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:14px;font-size:16px;line-height:1.75;color:var(--txt)}
+.hl strong{color:var(--amber);font-weight:700;display:block;margin-bottom:6px;font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.hl-ok{border-left-color:var(--ok)}
+.hl-warn{border-left-color:var(--warn)}
+.hl-crit{border-left-color:var(--crit)}
+
+/* LISTA */
+.tlist{list-style:none;padding:0}
+.tlist li{font-family:var(--fb);font-size:16px;line-height:1.7;color:var(--txt);padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:12px}
+.tlist li:last-child{border-bottom:none}
+.tlist li::before{content:'›';color:var(--amber);font-weight:700;flex-shrink:0}
+
+/* ASSINATURA */
+.assinatura{background:var(--s1);border:2px solid var(--amber);border-radius:10px;padding:28px 32px;margin:0 48px 48px;max-width:852px;margin-left:auto;margin-right:auto}
+.assinatura-label{font-family:var(--fm);font-size:10px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+.assinatura pre{font-family:var(--fm);font-size:13px;color:var(--txt);line-height:1.7;white-space:pre-wrap}
+
+/* CODE BLOCK */
+.cmd{background:#060810;border:1px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:14px;position:relative}
+.cmd-label{font-family:var(--fm);font-size:10px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.cmd pre{font-family:var(--fm);font-size:13px;color:#7FDBFF;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.btn-c{position:absolute;top:14px;right:14px;padding:6px 12px;background:var(--s2);color:var(--amber);border:none;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;font-family:var(--fm)}
+.btn-c:hover{background:var(--amber);color:var(--bg)}
+.btn-c.ok{background:var(--ok);color:var(--bg)}
+
+/* FOOTER */
+.ftr{max-width:900px;margin:0 auto;padding:32px 48px 64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--border)}
+.ftr-logo{font-family:var(--fd);font-style:normal;font-size:15px;color:var(--amber);font-weight:700}
+.ftr-meta{font-family:var(--fm);font-size:11px;color:var(--txt-dim);text-align:right;line-height:1.7}
+
+@media(max-width:640px){
+  .ts-block,.hdr,.section,.assinatura,.ftr{padding-left:20px;padding-right:20px}
+  .assinatura{margin-left:0;margin-right:0}
+}
+</style>
+</head>
+<body>
+
+<div class="hbg" onclick="toggleNav()" aria-label="Menu">
+  <span></span><span></span><span></span>
+</div>
+<div class="ov" id="ov" onclick="toggleNav()"></div>
+<nav class="nav" id="nav">
+  <div class="nav-lbl">Registro de Autoria</div>
+  <a href="#s-autoria">Autoria</a>
+  <a href="#s-definicao">Definição do Produto</a>
+  <a href="#s-arquitetura">Arquitetura</a>
+  <a href="#s-mercado">Importância no Mercado</a>
+  <a href="#s-piloto">Piloto — Luz Pín</a>
+  <a href="#s-hash">Hash e Verificação</a>
+</nav>
+
+<div class="ts-block">
+  <span class="ts-unix">1786499933</span>
+  <span class="ts-legivel">11 de agosto de 2026 — 22:18 (Bauru, SP, Brasil)</span>
+</div>
+
+<header class="hdr">
+  <div class="eyebrow">Estúdio Plá · BlackDesk · Registro de Autoria</div>
+  <h1>Smart Player — Registro de Criação e Autoria</h1>
+  <div class="doc-sub">Processamento Linear Ambiônico · BIOS Plá</div>
+  <div class="meta-row">
+    <span class="pill">TIPO <strong>BLACKDESK</strong></span>
+    <span class="pill">DATA <strong>11 AGO 2026</strong></span>
+    <span class="pill">STATUS <strong>REGISTRO FORMAL</strong></span>
+    <span class="pill">AUTOR <strong>Kaue Ferreira Moraes</strong></span>
+    <span class="pill">TIMESTAMP UNIX <strong>1786499933</strong></span>
+  </div>
+</header>
+
+<section class="section" id="s-autoria">
+  <div class="section-header"><span class="stag">01</span><h2>Identificação do Autor</h2></div>
+  <div class="card">
+    <div class="card-label">Autor e Inventor</div>
+    <div class="card-body">Nome completo: Kaue Ferreira Moraes
+CPF: ***.***.***-** (documento original em posse do autor)
+Estúdio: Estúdio Plá — Bauru, SP, Brasil
+Função: Fundador, Diretor Criativo e Arquiteto do produto
+Email institucional: contato.estudiopla@gmail.com</div>
+  </div>
+  <div class="hl hl-warn">
+    <strong>Declaração de Autoria</strong>
+    Eu, Kaue Ferreira Moraes, declaro ser o criador, inventor e titular exclusivo do produto intelectual descrito neste documento, denominado Smart Player. O conceito, a arquitetura, o modelo de negócio e a implementação técnica foram concebidos e desenvolvidos por mim no âmbito do Estúdio Plá, sediado em Bauru, São Paulo, Brasil. Este documento constitui evidência de anterioridade de criação, com timestamp verificável pela blockchain e pelos servidores de data citados.
+  </div>
+</section>
+
+<section class="section" id="s-definicao">
+  <div class="section-header"><span class="stag">02</span><h2>Definição do Produto</h2></div>
+  <div class="card">
+    <div class="card-label">O que é o Smart Player</div>
+    <div class="card-body">O Smart Player é um produto de identidade musical gerativa.
+
+Não é um álbum. Não é um gerador genérico de música. É a identidade artística de um músico codificada em sistema — capaz de produzir obras autênticas e ilimitadas, todas reconhecíveis como daquele artista, disparadas pela intenção de qualquer pessoa que abra o produto.
+
+O artista cria o DNA uma vez. O DNA trabalha para sempre.
+
+O fã acessa o Smart Player do artista. Fornece um tema e uma intenção em linguagem livre. O motor de inteligência artificial processa essa entrada dentro do protocolo de identidade do artista — e entrega um fonograma completo, coerente com o universo daquele artista, pronto para geração em plataformas de síntese de áudio. O resultado fica disponível em endereço permanente e é entregue ao fã por email.</div>
+  </div>
+  <div class="card">
+    <div class="card-label">O que torna o Smart Player único</div>
+    <div class="card-body">O fã não escolhe o estilo, o gênero, o humor nem o timbre. Tudo isso está travado dentro do protocolo do artista. O motor de inteligência artificial é o instrumento. O artista é a identidade. O que sai é sempre reconhecível como obra daquele artista — mas nasceu da intenção única daquele fã, naquele momento. Isso não existe em nenhum produto no mercado.</div>
+  </div>
+</section>
+
+<section class="section" id="s-arquitetura">
+  <div class="section-header"><span class="stag">03</span><h2>Arquitetura do Produto</h2></div>
+  <ul class="tlist">
+    <li>Interface web acessível via navegador — sem instalação, sem app</li>
+    <li>Cadastro do usuário: email e chave de API própria do serviço de inteligência artificial</li>
+    <li>Dois campos de entrada: tema livre e intenção livre — com suporte a voz</li>
+    <li>Motor de geração em múltiplas etapas encadeadas com gerenciamento de tempo entre chamadas</li>
+    <li>Protocolo de identidade artística fixo e intransferível travado no sistema — o fã não acessa nem altera</li>
+    <li>Saída em três blocos: estrutura técnica do fonograma, tags de estilo, identificação da obra</li>
+    <li>Entrega por email ao fã com o produto completo</li>
+    <li>Endereço permanente na internet — o produto não sai do ar</li>
+    <li>Cada artista tem seu próprio Smart Player com protocolo exclusivo</li>
+  </ul>
+  <div class="hl">
+    <strong>Distinção crítica</strong>
+    O protocolo de identidade do artista é o ativo central do produto. Ele não é público, não é editável pelo fã e não é transferível. É a propriedade intelectual do artista implementada como sistema. O Smart Player é o veículo. O protocolo é a obra.
+  </div>
+</section>
+
+<section class="section" id="s-mercado">
+  <div class="section-header"><span class="stag">04</span><h2>Importância no Mercado</h2></div>
+  <div class="card">
+    <div class="card-label">As três crises que o Smart Player resolve</div>
+    <div class="card-body">CRISE ECONÔMICA — O streaming transformou música em commodity, pagando frações de centavo por reprodução. O Smart Player cria um modelo de valor direto: o fã paga pela experiência personalizada dentro do universo de um artista real, não pelo stream de uma obra gravada.
+
+CRISE DE IDENTIDADE NA ERA DA IA — Geradores de inteligência artificial inundaram as plataformas com música sem assinatura e sem DNA. O Smart Player resolve isso: a IA é o instrumento, o artista é a identidade. O que sai é sempre reconhecível como obra daquele artista — não como produção genérica de máquina.
+
+CRISE DE RELAÇÃO — O artista e o fã nunca estiveram mais distantes afetivamente, apesar de conectados digitalmente. O Smart Player restaura a relação: o fã não consome passivamente — ele traz algo e recebe uma obra que nasceu daquilo que trouxe, dentro do universo do artista que admira.</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Escala e aplicabilidade</div>
+    <div class="card-body">O produto não é para um artista. É o modelo para toda a indústria fonográfica global. Qualquer artista do planeta que queira existir além do streaming, fora do controle das gravadoras e dentro da própria identidade pode ter um Smart Player. A arquitetura é universal. O protocolo de cada artista é único.</div>
+  </div>
+</section>
+
+<section class="section" id="s-piloto">
+  <div class="section-header"><span class="stag">05</span><h2>Projeto Piloto — Luz Pín</h2></div>
+  <div class="card">
+    <div class="card-label">Primeira implementação do Smart Player</div>
+    <div class="card-body">A primeira implementação do Smart Player foi desenvolvida pelo autor para a artista virtual Luz Pín, criada e produzida no âmbito do Estúdio Plá. O álbum de estreia "Alma Urbana" constitui o primeiro protocolo de identidade artística do ecossistema Smart Player. Luz Pín é simultaneamente artista e caso modelo — a prova de conceito que demonstra a viabilidade do produto para qualquer artista do mercado global.
+
+Plataforma de síntese: Suno AI — perfil @luzpin
+Álbum referência: Alma Urbana
+Data de existência pública de Luz Pín: 26 de maio de 2026
+Data de concepção do Smart Player: 08 de agosto de 2026 (Ata de Reunião registrada)
+Data deste registro formal: 11 de agosto de 2026</div>
+  </div>
+</section>
+
+<section class="section" id="s-hash">
+  <div class="section-header"><span class="stag">06</span><h2>Instruções de Verificação e Registro</h2></div>
+  <div class="hl hl-ok">
+    <strong>Passos para registro internacional imediato</strong>
+    Este documento deve ser submetido ao OriginStamp (originstamp.com) para geração de hash criptográfico gravado na blockchain do Bitcoin e Ethereum. O hash resultante constitui prova de anterioridade verificável internacionalmente sob a Convenção de Berna (179 países signatários).
+  </div>
+  <div class="cmd">
+    <div class="cmd-label">Texto de identificação para hash — copie e cole no OriginStamp</div>
+    <button class="btn-c" onclick="cp(this,'hash-text')">Copiar</button>
+    <pre id="hash-text">SMART PLAYER — REGISTRO DE AUTORIA
+Autor: Kaue Ferreira Moraes
+Estúdio: Estúdio Plá — Bauru, SP, Brasil
+Timestamp Unix: 1786499933
+Data: 11 de agosto de 2026 — 22:18 (Bauru, SP, Brasil)
+Produto: Smart Player — sistema de identidade musical gerativa
+Descrição: produto que codifica a identidade artística de um músico em sistema de inteligência artificial, capaz de gerar obras autênticas ilimitadas dentro do universo daquele artista, disparadas pela intenção de qualquer fã ou usuário.
+Piloto: Luz Pín — álbum Alma Urbana — Suno AI @luzpin
+Repositório: github.com/estudio-pla/bios-pla
+Este texto constitui evidência de anterioridade de criação sob a Convenção de Berna.</pre>
+  </div>
+  <ul class="tlist">
+    <li>Submeter no OriginStamp — hash na blockchain Bitcoin e Ethereum — gratuito — imediato</li>
+    <li>Commit neste repositório GitHub — estudio-pla/bios-pla — servidor americano — imediato</li>
+    <li>Envio por email para contato.estudiopla@gmail.com e comercial.estudiopla@gmail.com — servidor Google — imediato</li>
+    <li>Registro em cartório de títulos e documentos — Brasil — esta semana</li>
+    <li>Consulta a especialista em propriedade intelectual para registro WIPO — esta semana</li>
+  </ul>
+</section>
+
+<div class="assinatura">
+  <div class="assinatura-label">Declaração Final de Autoria</div>
+  <pre>Este documento registra a criação do produto intelectual denominado Smart Player,
+concebido, desenvolvido e de propriedade exclusiva de Kaue Ferreira Moraes,
+no âmbito do Estúdio Plá, Bauru, São Paulo, Brasil.
+
+Timestamp Unix de geração: 1786499933
+Data legível: 11 de agosto de 2026 — 22:18 (Bauru)
+
+O direito autoral sobre o conceito, a arquitetura e o modelo de negócio
+do Smart Player pertence integralmente ao autor desde a data de criação,
+conforme estabelecido pela Convenção de Berna e pela Lei nº 9.610/1998.
+
+Estúdio Plá © 2026 — Kaue Ferreira Moraes — Todos os direitos reservados
+Bauru, SP, Brasil</pre>
+</div>
+
+<footer class="ftr">
+  <div class="ftr-logo">Estúdio Plá</div>
+  <div class="ftr-meta">
+    Processamento Linear Ambiônico · BIOS Plá<br>
+    BlackDesk · Registro de Autoria · 11 ago 2026<br>
+    Este documento pode ser submetido a cartório para fins de comprovação de anterioridade de autoria.
+  </div>
+</footer>
+
+<script>
+function toggleNav(){
+  document.getElementById('nav').classList.toggle('on');
+  document.getElementById('ov').classList.toggle('on');
+}
+function cp(btn, id){
+  const txt = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent='Copiado';
+    btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('ok');},2000);
+  });
+}
+// Timestamp dinâmico
+window.addEventListener('DOMContentLoaded',()=>{
+  const unix = 1786499933;
+  document.querySelectorAll('.ts-unix').forEach(el=>el.textContent=unix);
+});
+</script>
+</body>
+</html>

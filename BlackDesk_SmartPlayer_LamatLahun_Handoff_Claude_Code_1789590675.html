@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BlackDesk_SmartPlayer_LamatLahun_Handoff_Claude_Code_1789590675</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMEYxMTE0Ii8+PHRleHQgeD0iMTYiIHk9IjIxIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0Q0QTgzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QkQ8L3RleHQ+PC9zdmc+">
+<link rel="shortcut icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMEYxMTE0Ii8+PHRleHQgeD0iMTYiIHk9IjIxIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0Q0QTgzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QkQ8L3RleHQ+PC9zdmc+">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--bg2:#161A1F;--acc:#5D6879;--txt:#ACB3BD;--str:#C8CDD5;--amber:#D4A83A;--err:#E05252;--ok:#4CAF50;--s2:#1E2228;--s3:#2A3040;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-style:normal;}
+body{background:var(--bg);color:var(--txt);font-family:'Quicksand',sans-serif;font-size:17px;line-height:1.75;min-height:100vh;}
+#btn-play{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.3);transition:transform .2s;}
+#btn-play:hover{transform:scale(1.07);}
+#btn-play svg{padding-left:2px;}
+header{padding:80px 48px 60px;max-width:860px;margin:0 auto;border-bottom:1px solid var(--s2);}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:20px;}
+h1{font-size:clamp(28px,4vw,48px);font-weight:700;color:var(--str);line-height:1.15;letter-spacing:-.02em;margin-bottom:16px;}
+.subtitle{font-size:15px;font-weight:300;color:var(--acc);letter-spacing:.06em;}
+.versao-badge{display:inline-block;background:#1A1F26;border:1px solid var(--s3);color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:3px;margin-top:8px;}
+.audio-bar{max-width:860px;margin:0 auto;padding:28px 48px;background:var(--bg2);border-bottom:1px solid var(--s2);display:flex;align-items:center;gap:20px;}
+.audio-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);white-space:nowrap;min-width:80px;}
+#progress-wrap{flex:1;height:3px;background:#2A2F38;border-radius:2px;cursor:pointer;}
+#progress-bar{height:100%;width:0%;background:var(--amber);border-radius:2px;transition:width .1s linear;}
+#time-display{font-size:12px;font-weight:600;color:var(--acc);white-space:nowrap;min-width:90px;text-align:right;}
+main{max-width:860px;margin:0 auto;padding:64px 48px 80px;}
+.section{margin-bottom:60px;}
+.section-tag{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:18px;display:block;}
+h2{font-size:20px;font-weight:700;color:var(--str);margin-bottom:16px;}
+p{margin-bottom:16px;color:var(--txt);}
+p:last-child{margin-bottom:0;}
+strong{color:var(--str);font-weight:700;}
+.bloco{background:var(--bg2);border-left:3px solid var(--acc);padding:24px 28px;margin-bottom:16px;border-radius:0 6px 6px 0;}
+.bloco-titulo{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:10px;}
+.req-item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--s2);align-items:flex-start;}
+.req-item:last-child{border-bottom:none;}
+.req-sev{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:12px;white-space:nowrap;margin-top:2px;min-width:52px;text-align:center;}
+.alta{background:rgba(224,82,82,.15);color:var(--err);border:1px solid rgba(224,82,82,.3);}
+.media{background:rgba(212,168,58,.1);color:var(--amber);border:1px solid rgba(212,168,58,.25);}
+.baixa{background:rgba(92,104,121,.15);color:var(--acc);border:1px solid rgba(92,104,121,.3);}
+.req-corpo{flex:1;}
+.req-titulo{font-size:15px;font-weight:700;color:var(--str);margin-bottom:6px;}
+.req-desc{font-size:14px;color:var(--acc);line-height:1.7;}
+.destaque{background:var(--bg2);border-left:3px solid var(--amber);padding:28px 32px;margin:0 0 60px;border-radius:0 6px 6px 0;}
+.destaque p{font-size:19px;font-weight:600;color:var(--str);line-height:1.6;margin:0;}
+.silicio{margin-bottom:60px;}
+.code-wrap{background:#0A0C0F;border:1px solid var(--s2);border-radius:6px;overflow:hidden;}
+.code-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#0D1017;border-bottom:1px solid var(--s2);}
+.code-lang{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);}
+#btn-copy{background:none;border:1px solid var(--s3);color:var(--acc);font-family:'Quicksand',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:3px;cursor:pointer;transition:color .2s,border-color .2s;}
+#btn-copy:hover{color:var(--amber);border-color:var(--amber);}
+#btn-copy.copied{color:var(--ok);border-color:var(--ok);}
+pre{padding:28px;color:var(--amber);font-family:'Courier New',monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+footer{max-width:860px;margin:0 auto;padding:40px 48px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;}
+.footer-copy{font-size:12px;color:var(--acc);}
+.footer-id{font-size:11px;color:var(--s3);font-weight:700;letter-spacing:.08em;}
+@media(max-width:600px){header,main,footer,.audio-bar{padding-left:24px;padding-right:24px;}.req-item{flex-direction:column;gap:8px;}}
+</style>
+</head>
+<body>
+
+<audio id="audio" preload="auto"><source src="" type="audio/aac"></audio>
+
+<button id="btn-play" title="Play / Pause" aria-label="Play ou Pause">
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+<polygon id="icon-play" points="7,4 19,11 7,18" fill="#1A1208"/>
+<rect id="icon-pause" x="5" y="4" width="4" height="14" fill="#1A1208" style="display:none"/>
+<rect id="icon-pause2" x="13" y="4" width="4" height="14" fill="#1A1208" style="display:none"/>
+</svg>
+</button>
+
+<header>
+<div class="eyebrow">Estúdio Plá · Handoff para Claude Code · BlackDesk</div>
+<h1>Smart Player<br>LAMAT : LAHUN</h1>
+<div class="subtitle">Especificação completa de correções e novos requisitos — sessão 16/09/2026</div>
+<div class="versao-badge">Meta-Motor v3.2.2 → v3.3</div>
+<div class="versao-badge" style="margin-top:6px">UNIX · 1789590675 · 2026-09-16 20:31 UTC</div>
+</header>
+
+<div class="audio-bar">
+<span class="audio-label">Charon</span>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+<span id="time-display">0:00 / 0:00</span>
+</div>
+
+<main>
+
+<div class="section">
+<span class="section-tag">Contexto</span>
+<p>Este documento é o handoff técnico completo para o Claude Code construir a versão corrigida do Smart Player do artista virtual LAMAT : LAHUN. O arquivo de referência analisado é o <strong>2026-09-14_123046_SmartPlayer_The_Cure.html</strong>, versão 3.2. O arquivo de saída deve ser versionado como v3.3.</p>
+<p>O artista virtual é baseado no Kin 88 do Tzolkin, com DNA sonoro referenciado na estética gótica pós-punk, sem citar nomes de bandas nos documentos gerados. O campo ARTISTA deve ser <strong>LAMAT : LAHUN</strong>.</p>
+</div>
+
+<div class="destaque">
+<p>Três regras absolutas do ecossistema. Primeiro: menos é mais, nada vaza do copo, limites nunca são atingidos. Segundo: tudo versionado, sempre. Terceiro: nada gerado sem autorização explícita de Kaue Moraes.</p>
+</div>
+
+<div class="section">
+<span class="section-tag">Fluxo de Gates — Arquitetura do Smart Player</span>
+
+<div class="bloco">
+<div class="bloco-titulo">Gate 0 · Chave Gemini</div>
+<p>Campo de entrada da chave API Gemini com validação de versão atual. Botão com link direto para aistudio.google.com para aquisição gratuita. A chave nunca é armazenada além da sessão. Chamadas à API são sempre sequenciais, nunca paralelas, para não superaquecer a cota gratuita.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Gate 1 · Single ou Álbum</div>
+<p>Dois botões. Se Single: vai direto para campos de tema e intenção. Se Álbum: abre três campos — tema central, intenção, número de faixas. O motor deriva N sub-temas que orbitam o tema central, gera N faixas em sequência, cada uma com seu BlackDesk. A tela principal do álbum é um índice com nomes linkando para cada página de faixa. Após todas as faixas geradas, botão de gerar BlackDesk consolidado do álbum.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Gate 2 · Tema e Intenção</div>
+<p>Ambos os campos têm botão de microfone com STT via Web Speech API usando navigator.language — transcreve no idioma do usuário sem nenhum travamento em inglês. O motor corrige ortografia, pontuação e estrutura no backend antes de processar. O usuário fala como quiser. O campo de intenção é invisível no output — nunca vaza para a letra. Nenhuma sílaba, expressão ou estrutura de referência de copyright pode aparecer na obra gerada.</p>
+</div>
+</div>
+
+<div class="section">
+<span class="section-tag">Correções Obrigatórias — Arquivo Atual</span>
+
+<div class="req-item">
+<span class="req-sev alta">Alta</span>
+<div class="req-corpo">
+<div class="req-titulo">C1 · ARTISTA = LAMAT : LAHUN</div>
+<div class="req-desc">O campo está hardcoded como The Cure. Muda para LAMAT : LAHUN. Todos os prompts das Fases 0 e 1, Bloco 3 e BlackDesk devem usar o nome correto. Nenhuma referência a The Cure pode aparecer em qualquer output do Smart Player.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev alta">Alta</span>
+<div class="req-corpo">
+<div class="req-titulo">C2 · Linha do BIOS canônica</div>
+<div class="req-desc">Versão atual truncada. Versão correta obrigatória: [PERFORMANCE RECORDED IN A DRY STUDIO ROOM, CAPTURED IN A SINGLE TAKE WITH ONLY THE MUSICIANS PRESENT—NO AUDIENCE OR INTERACTION OUTSIDE THE ARRANGEMENT—TO ENSURE A CLEAN SIGNAL FREE OF EXTERNAL NOISE IN THE RECORDING]</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev alta">Alta</span>
+<div class="req-corpo">
+<div class="req-titulo">C3 · Bloco 1 — builder item a item, sem corte abrupto</div>
+<div class="req-desc">O .slice(0,4700) corta versos no meio. Substituir por builder que constrói o Bloco 1 progressivamente. Teto absoluto: 4700 chars. Teto operacional do estúdio: 4400 chars. Lógica de encerramento preditivo: a partir de 3900 chars o motor direciona para finalização. O Bloco 1 deve ser 100% autossuficiente sem Bloco 2. Nunca cortar frase ou verso no meio.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev alta">Alta</span>
+<div class="req-corpo">
+<div class="req-titulo">C4 · Estrutura mínima obrigatória — nunca uma estrofe só</div>
+<div class="req-desc">Bug ativo: o motor às vezes gera apenas uma estrofe ou estrutura incompleta. A obra deve ter no mínimo: INTRO, VERSE, CHORUS, VERSE, CHORUS, BRIDGE, SOLO, CHORUS, OUTRO. O OUTRO sempre ao final. O BRIDGE sempre antes do OUTRO. SOLO obrigatório após o BRIDGE no estilo gótico rock. Todos os comandos de seção encapsulados em colchetes em inglês: [INTRO:], [VERSE:], [CHORUS:], [BRIDGE:], [SOLO:], [OUTRO:].</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev alta">Alta</span>
+<div class="req-corpo">
+<div class="req-titulo">C5 · Bloco 2 — formato correto, 850 chars máximo</div>
+<div class="req-desc">Limite: 850 chars. Dois segmentos internos: engenharia fechada do estúdio (cabeçalho fixo) e engenharia criativa (instrumentação, cor, DNA do artista). Formatação rígida: sem pontuação alguma, sem colchetes, sem parênteses, alinhado à esquerda, primeira letra maiúscula e restante minúsculo, uma tag por linha, sem linha em branco entre tags. Tudo em inglês. Proibido as palavras português, portuguese, Portugal. Usar: Brazilian lyrics.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev media">Média</span>
+<div class="req-corpo">
+<div class="req-titulo">C6 · Voice Primer — estágio anterior ao fonograma</div>
+<div class="req-desc">Integrar geração de Voice Primer antes do fonograma. SPOKEN_WORD_ONLY sem melodia, texto neutro sem tema emocional para isolar timbre. Bloco 1 mínimo + Bloco 2 com descritor vocal máximo + No Music / Vocal Only. O usuário gera no Suno, obtém áudio de referência de timbre, usa como style reference. Loop disponível até o timbre agradar.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev media">Média</span>
+<div class="req-corpo">
+<div class="req-titulo">C7 · DNA do artista — refinamento cirúrgico</div>
+<div class="req-desc">Vocal: vibrato característico de Robert Smith, mistura de registros, passagens em falseto, respiração audível. Setup: Roland Juno-60 e Juno-106, Boss DD delay, Space Echo Roland, Fender Jazzmaster e Jaguar. Banda: baixo de Simon Gallup como instrumento quase-solo, proeminente. Harmônico: Dórico e Eólio com arpejos específicos, tensões não resolvidas. Estrutura: intro longo arpegiado, verso duplo, refrão, ponte, outro estendido. Groove: Gothic Rock Pulse · Melancholic Post-Punk Drive — mantém.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev media">Média</span>
+<div class="req-corpo">
+<div class="req-titulo">C8 · Tonalidade variada para modo álbum</div>
+<div class="req-desc">O motor está viciando em Ré menor e Lá menor. Para modo álbum, o motor deve distribuir tonalidades com pelo menos uma terça ou quarta de distância entre faixas consecutivas. Interpreta o contorno melódico do vocalise (intervalos), não o pitch absoluto. Grade sugerida para álbum gótico: Dm, Gm, Bm, Em, Am — cada uma afastada o suficiente para dar cor diferente mas dentro do universo.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev media">Média</span>
+<div class="req-corpo">
+<div class="req-titulo">C9 · Bloco 3 — formato Billboard, sem sufixo do artista</div>
+<div class="req-desc">O Bloco 3 atual entrega: "Nome da Música — Smart Player The Cure". Resultado: longo e com artista errado. O novo formato é apenas o título da obra no padrão Billboard internacional. Limpo, sem sufixos, sem referência ao artista no título do bloco.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev media">Média</span>
+<div class="req-corpo">
+<div class="req-titulo">C10 · Lista de modelos — remover nomes alucinados</div>
+<div class="req-desc">A lista tem 40 entradas com modelos inexistentes: nano-banana-pro-preview, antigravity-preview-05-2026, antigravity-preview-09-2026, lyria-3-clip-preview, lyria-3-pro-preview, lyria-3.5, gemini-robotics-er-2-preview. Manter apenas: gemini-2.5-flash, gemini-2.5-flash-lite, gemini-2.5-pro, gemini-flash-latest, gemini-flash-lite-latest.</div>
+</div>
+</div>
+
+<div class="req-item">
+<span class="req-sev baixa">Baixa</span>
+<div class="req-corpo">
+<div class="req-titulo">C11 · Bloco 4 — decisão de destino</div>
+<div class="req-desc">Suno tem 3 campos, não 4. O Bloco 4 de letra limpa não tem campo correspondente na interface Suno. Manter o Bloco 4 apenas como referência interna no BlackDesk. Não exibir como campo Suno na interface.</div>
+</div>
+</div>
+</div>
+
+<div class="section">
+<span class="section-tag">Novos Requisitos — Interface e UX</span>
+
+<div class="bloco">
+<div class="bloco-titulo">Autosave obrigatório</div>
+<p>Todo produto do ecossistema Estúdio Plá tem autosave online, automático, sem botão de save. Nada pode ser perdido. Se cair energia e o usuário voltar, o Smart Player retoma exatamente onde estava. Implementar via localStorage com serialização do estado completo a cada mudança.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Mobile first absoluto</div>
+<p>Design, espaçamentos e áreas de toque desenhados prioritariamente para celular. Layout responsivo que expande para desktop sem nenhuma quebra.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Status de processamento em tempo real</div>
+<p>Texto descritivo do que está acontecendo momento a momento, com indicador visual piscando. Processo sequencial um por vez. Sem barra de progresso genérica — o texto diz o que está sendo feito: analisando DNA, derivando harmonia, compondo verso 1, construindo refrão, finalizando Bloco 2, etc.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Modo bancada — edição inline</div>
+<p>Enquanto em BlackDesk, todo campo é editável inline. O usuário pode editar o nome do artista, qualquer linha da letra, qualquer metadado, diretamente na tela. O autosave captura as edições automaticamente. Botão de download disponível a qualquer momento.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Player de áudio — correções e novos botões</div>
+<p>Bug ativo: upload gera segundo player desconectado. Corrigir para um único player. O controle do rodapé é espelho sincronizado do player do topo — mesmo estado, mesmo tempo, acionados juntos. Adicionar botão de loop e botão de download de áudio de trânsito (MP3 comprimido, não o master). O master fica sob posse exclusiva do estúdio.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Upload de áudio — drag-and-drop funcional</div>
+<p>Bug ativo: drag-and-drop não funciona, apenas clique. Ativar o evento dragover e drop. Após upload: autosave embute o áudio em base64 automaticamente, sem botão. Botão blockchain removido — substituído por Save que já está implícito no autosave.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Download de faixa — metadados do Estúdio Plá</div>
+<p>Na hora do download, o motor higieniza os metadados do Suno e substitui pela lista de metadados do Estúdio Plá. Suno não aparece em lugar nenhum no produto final. A lista de metadados do Estúdio Plá será fornecida por Kaue em sessão dedicada.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Tradução de letra — botão dedicado</div>
+<p>Botão de tradução instantânea para português brasileiro, aplicado exclusivamente no campo de letra limpa. Para o operador ler e entender faixas em outros idiomas.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Smart Lyrics — rolagem sincronizada</div>
+<p>Motor de exibição de letra sincronizada com o áudio. A linha atual fica destacada conforme o áudio avança. O código do Smart Lyrics será fornecido por Kaue em sessão dedicada — deixar o hook pronto na arquitetura para integração.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Lógica Audio Influence — vocalise</div>
+<p>Slider de Audio Influence com três comportamentos. Em 5%: o vocalise é executado pelo instrumento principal de solo definido no Bloco 2, sem voz. Entre 10% e 34%: vocalise com timbre de voz da referência do artista como guia. Em 35% ou mais: vocalise microafinado integrado na mix.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Corretores linguísticos por idioma</div>
+<p>Motor de revisão linguística invisível antes de qualquer output. Especialista em português brasileiro: Pasquale Cipro Neto como referência de comportamento. Especialista em inglês britânico: nativo de Londres. Especialista em inglês americano: nativo dos EUA. Nunca misturar. A palavra português, portuguese ou Portugal é terminantemente proibida em qualquer output. Usar: Brazilian lyrics.</p>
+</div>
+
+<div class="bloco">
+<div class="bloco-titulo">Botões reservados — varejo e blockchain</div>
+<p>Ao final de qualquer entrega, single ou álbum, dois botões visíveis e desabilitados: Gerar Smart Player Varejo e Registrar no Blockchain. São reserva de espaço para o próximo estágio do produto. Não implementar funcionalidade agora.</p>
+</div>
+</div>
+
+<div class="section">
+<span class="section-tag">Referência de Faixas Geradas — Análise</span>
+<p>Cinco faixas foram analisadas: Architects of Slow Decay, Everything You Require, Feast of Empty Air, Fog on the Salt-Stained Pier, Triumph in the Rain.</p>
+<p><strong>Everything You Require</strong> é a faixa de maior potencial. Imagem consistente, métrica estável, refrão com ganchos claros. Usar como referência de qualidade para calibrar o motor.</p>
+<p><strong>Fog on the Salt-Stained Pier</strong> está incompleta — Bloco 1 com 2837 chars, estrutura com apenas INTRO e CHORUS. Regenerar.</p>
+<p><strong>Architects of Slow Decay</strong> está no talo — exatamente 4700 chars. Bug C3 confirmado nessa faixa.</p>
+<p>Todas as faixas têm tonalidade no eixo Ré menor e Lá menor. O motor está viciado. Bug C8 confirmado pela análise de pitch das gravações de vocalise de Kaue — todas entre 233 e 254 Hz, zona A# a B.</p>
+</div>
+
+<div class="section silicio">
+<span class="section-tag">Silício</span>
+<p>Protocolo de continuidade. Cole no início de qualquer sessão de Claude Code para retomar este trabalho.</p>
+<div class="code-wrap">
+<div class="code-header">
+<span class="code-lang">BlackDesk Protocol · Smart Player LAMAT : LAHUN · Handoff v1.0</span>
+<button id="btn-copy">Copiar</button>
+</div>
+<pre id="code-content"># ================================================================
+# HANDOFF — SMART PLAYER LAMAT : LAHUN
+# Estúdio Plá · Processamento Linear Ambiônico
+# Sessão: 2026-09-16 · UNIX: 1789590675
+# De: Claude Sonnet (chat) Para: Claude Code
+# ================================================================
+
+## CONTEXTO
+Artista virtual: LAMAT : LAHUN (Kin 88, Estrela Planetária Amarela)
+DNA sonoro: estética gótica pós-punk — nunca citar The Cure nos outputs
+Arquivo analisado: 2026-09-14_123046_SmartPlayer_The_Cure.html (v3.2)
+Arquivo de saída: versão v3.3
+
+## TRÊS REGRAS ABSOLUTAS
+1. Menos é mais — nada vaza do copo, limites nunca são atingidos
+2. Tudo versionado — sempre, sem exceção
+3. Nada gerado sem autorização explícita de Kaue Moraes (sim / S / Y)
+
+## CORREÇÕES OBRIGATÓRIAS (ordem de prioridade)
+
+C1 - ARTISTA
+  Campo: const ARTISTA
+  De: "The Cure"
+  Para: "LAMAT : LAHUN"
+  Impacto: todos os prompts, Bloco 3, BlackDesk
+
+C2 - BIOS LINE
+  Linha atual: [PERFORMANCE RECORDED IN A DRY STUDIO ROOM,
+    CAPTURED IN A SINGLE TAKE WITH ONLY THE MUSICIANS PRESENT
+    TO ENSURE A CLEAN SIGNAL FREE OF EXTERNAL NOISE]
+  Linha correta: [PERFORMANCE RECORDED IN A DRY STUDIO ROOM,
+    CAPTURED IN A SINGLE TAKE WITH ONLY THE MUSICIANS PRESENT—
+    NO AUDIENCE OR INTERACTION OUTSIDE THE ARRANGEMENT—TO ENSURE
+    A CLEAN SIGNAL FREE OF EXTERNAL NOISE IN THE RECORDING]
+
+C3 - BLOCO 1 TRUNCAGEM
+  Bug: .slice(0,4700) corta versos no meio
+  Fix: builder progressivo item a item
+  Teto absoluto: 4700 chars
+  Teto operacional estúdio: 4400 chars
+  Encerramento preditivo: inicia finalização a partir de 3900 chars
+  Bloco 1 deve funcionar sem Bloco 2
+
+C4 - ESTRUTURA MÍNIMA OBRIGATÓRIA
+  Bug: gera estruturas incompletas, às vezes só uma estrofe
+  Fix: estrutura mínima = INTRO + VERSE + CHORUS + VERSE + CHORUS
+       + BRIDGE + SOLO + CHORUS + OUTRO
+  OUTRO sempre ao final
+  BRIDGE sempre antes do OUTRO
+  SOLO obrigatório após BRIDGE no estilo gótico rock
+  Todos os comandos de seção em colchetes em inglês
+
+C5 - BLOCO 2 FORMATO
+  Limite: 850 chars máximo
+  Dois segmentos: engenharia fechada estúdio + engenharia criativa
+  Formatação: sem pontuação alguma, sem colchetes, sem parênteses
+  Alinhamento: esquerda, uma tag por linha, sem linha em branco
+  Capitalização: primeira letra maiúscula, resto minúsculo
+  Idioma: tudo em inglês
+  PROIBIDO: português, portuguese, Portugal
+  CORRETO: Brazilian lyrics
+
+C6 - VOICE PRIMER
+  Estágio anterior ao fonograma
+  SPOKEN_WORD_ONLY sem melodia, texto neutro
+  Bloco 1 mínimo + Bloco 2 com descritor vocal máximo
+  + No Music / Vocal Only
+  Loop disponível até timbre aprovado pelo usuário
+
+C7 - DNA REFINAMENTO
+  vocal: adicionar vibrato de Robert Smith, mistura de registros,
+    falseto, respiração audível
+  setup: Roland Juno-60, Juno-106, Boss DD delay, Space Echo,
+    Fender Jazzmaster, Jaguar
+  banda: baixo proeminente quase-solo
+  harmonic: Dórico e Eólio, arpejos específicos, tensões irresolúveis
+  structure: intro longo arpegiado, verso duplo, refrão, ponte,
+    outro estendido (nunca pré-refrão ou solo genérico pop)
+  groove: Gothic Rock Pulse · Melancholic Post-Punk Drive
+
+C8 - TONALIDADE VARIADA (modo álbum)
+  Bug: motor vicía em Dm e Am
+  Fix: grade de tonalidades com distância mínima de terça/quarta
+    entre faixas consecutivas
+  Interpreta contorno melódico do vocalise, não pitch absoluto
+
+C9 - BLOCO 3 FORMATO
+  Atual: "Nome — Smart Player The Cure"
+  Correto: apenas o título da obra, padrão Billboard
+  Sem sufixos, sem nome do artista
+
+C10 - LISTA DE MODELOS
+  Remover alucinados: nano-banana-pro-preview, antigravity-*,
+    lyria-3-*, gemini-robotics-er-2-preview
+  Manter apenas: gemini-2.5-flash, gemini-2.5-flash-lite,
+    gemini-2.5-pro, gemini-flash-latest, gemini-flash-lite-latest
+
+C11 - BLOCO 4
+  Suno tem 3 campos — Bloco 4 não tem destino na interface Suno
+  Manter como referência interna no BlackDesk apenas
+
+## NOVOS REQUISITOS DE INTERFACE
+
+GATES DO SMART PLAYER (ordem obrigatória):
+  Gate 0: Chave Gemini (validação versão atual, link AI Studio)
+  Gate 1: Single ou Álbum
+  Gate 2: Tema + Intenção (STT navigator.language, corrigido backend)
+
+AUTOSAVE:
+  Online, automático, sem botão
+  localStorage com serialização completa do estado
+  Retoma exatamente onde estava após queda de energia ou reload
+
+MOBILE FIRST:
+  Absoluto — celular primeiro, desktop expansão
+
+STATUS DE PROCESSAMENTO:
+  Texto descritivo em tempo real do que está acontecendo
+  Indicador visual piscando
+  Processo sequencial (nunca paralelo)
+
+MODO BANCADA (edição inline):
+  Todo campo editável diretamente na tela
+  Autosave captura edições automaticamente
+
+PLAYER DE ÁUDIO:
+  Bug: upload gera segundo player desconectado — corrigir
+  Um único player
+  Controle do rodapé: espelho sincronizado do topo
+  Novos botões: loop + download de áudio de trânsito (MP3 comprimido)
+  O master fica sob posse exclusiva do estúdio
+
+UPLOAD DRAG-AND-DROP:
+  Bug: drag-and-drop não funciona — ativar eventos dragover e drop
+  Após upload: autosave embute áudio em base64 automaticamente
+  Botão blockchain removido — autosave é o save implícito
+
+DOWNLOAD DE FAIXA:
+  Higienizar metadados Suno — Suno não aparece no produto final
+  Substituir por metadados do Estúdio Plá (lista a ser fornecida)
+
+TRADUÇÃO:
+  Botão no campo de letra limpa apenas
+  Tradução para português brasileiro
+
+SMART LYRICS:
+  Deixar hook arquitetural para integração futura
+  Código do motor será fornecido por Kaue
+
+AUDIO INFLUENCE — VOCALISE:
+  5%: instrumento solo executa a linha do vocalise
+  10%-34%: vocalise com timbre da referência do artista
+  35%+: vocalise microafinado integrado na mix
+
+CORRETORES LINGUÍSTICOS:
+  Português brasileiro: Pasquale Cipro Neto (referência)
+  Inglês britânico: nativo de Londres
+  Inglês americano: nativo dos EUA
+  Nunca misturar sotaques
+
+BOTÕES RESERVADOS (visíveis, desabilitados):
+  Gerar Smart Player Varejo
+  Registrar no Blockchain
+
+## ANÁLISE DAS FAIXAS EXISTENTES
+
+Cinco faixas analisadas no ZIP SmartPlayer_The_Cure_01.zip:
+  - Architects of Slow Decay (B1: 4700 chars — NO TALO, bug C3)
+  - Everything You Require (referência de qualidade — a mais forte)
+  - Feast of Empty Air (completa, estrutura parcialmente errada)
+  - Fog on the Salt-Stained Pier (INCOMPLETA — B1: 2837 chars)
+  - Triumph in the Rain (completa, estrutura parcialmente errada)
+
+Análise de pitch dos vocalises de Kaue (5 gravações):
+  Pitch médio: 233-254 Hz (zona A#3 a B3)
+  Tom dominante: C# e A# em 4 de 5 gravações
+  Conclusão: motor vicía no eixo Dm/Am por absorver pitch absoluto
+  Fix: interpretar contorno melódico, não pitch absoluto
+
+## NAMING CONVENTION DO ARQUIVO DE SAÍDA
+Formato: BlackDesk_[Produto]_[Tipo]_[Detalhe]_[UNIX].html
+Saída: BlackDesk_SmartPlayer_Produto_LamatLahun_[UNIX_GERAÇÃO].html
+
+## STATUS DESTA ENTREGA
+  Meta-Motor v3.2.2 → v3.3 (este handoff)
+  Smart Lyrics: aguardando código de Kaue
+  Metadados Estúdio Plá: aguardando lista de Kaue
+
+# FIM DO PROTOCOLO
+# ================================================================</pre>
+</div>
+</div>
+</div>
+
+</main>
+
+<footer>
+<span class="footer-copy">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</span>
+<span class="footer-id">BlackDesk · Smart Player LAMAT : LAHUN · Handoff</span>
+</footer>
+
+<script>
+const audio=document.getElementById('audio');
+const btnPlay=document.getElementById('btn-play');
+const progressBar=document.getElementById('progress-bar');
+const progressWrap=document.getElementById('progress-wrap');
+const timeDisplay=document.getElementById('time-display');
+const iconPlay=document.getElementById('icon-play');
+const iconPause=document.getElementById('icon-pause');
+const iconPause2=document.getElementById('icon-pause2');
+function fmt(s){const m=Math.floor(s/60);const ss=Math.floor(s%60).toString().padStart(2,'0');return m+':'+ss;}
+btnPlay.addEventListener('click',()=>{if(audio.paused){audio.play();iconPlay.style.display='none';iconPause.style.display='';iconPause2.style.display='';}else{audio.pause();iconPlay.style.display='';iconPause.style.display='none';iconPause2.style.display='none';}});
+audio.addEventListener('timeupdate',()=>{if(audio.duration){progressBar.style.width=(audio.currentTime/audio.duration*100)+'%';timeDisplay.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);}});
+audio.addEventListener('ended',()=>{iconPlay.style.display='';iconPause.style.display='none';iconPause2.style.display='none';progressBar.style.width='0%';});
+progressWrap.addEventListener('click',(e)=>{const ratio=e.offsetX/progressWrap.offsetWidth;if(audio.duration)audio.currentTime=ratio*audio.duration;});
+const btnCopy=document.getElementById('btn-copy');
+btnCopy.addEventListener('click',()=>{const text=document.getElementById('code-content').textContent;navigator.clipboard.writeText(text).then(()=>{btnCopy.textContent='Copiado';btnCopy.classList.add('copied');setTimeout(()=>{btnCopy.textContent='Copiar';btnCopy.classList.remove('copied');},2000);});});
+</script>
+
+</body>
+</html>

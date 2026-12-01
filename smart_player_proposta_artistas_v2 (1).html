@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026-09-05_SmartPlayer_Proposta_Artistas_v1</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230F1114'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23D4A83A' stroke-width='2'/><polygon points='13,11 22,16 13,21' fill='%23D4A83A'/></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0F1114;
+      --bg2:      #161A1F;
+      --acc:      #5D6879;
+      --txt:      #ACB3BD;
+      --str:      #C8CDD5;
+      --amber:    #D4A83A;
+      --icon:     #1A1208;
+      --border:   #1E2228;
+      --border2:  #2A3040;
+    }
+    *, *::before, *::after {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      font-style: normal;
+    }
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    #btn-fixo {
+      position: fixed;
+      top: 24px; right: 24px;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: none;
+      cursor: pointer;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(212,168,58,0.35);
+      transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+    #btn-fixo:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 28px rgba(212,168,58,0.5);
+    }
+    #btn-fixo svg { padding-left: 1px; }
+
+    header {
+      padding: 80px 48px 64px;
+      max-width: 860px;
+      margin: 0 auto;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: clamp(34px, 5.5vw, 58px);
+      font-weight: 700;
+      color: var(--str);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+    }
+    h1 .accent { color: var(--amber); }
+    .subtitle {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--acc);
+      letter-spacing: 0.06em;
+      margin-bottom: 24px;
+    }
+    .versao-badge {
+      display: inline-block;
+      background: #1A1F26;
+      border: 1px solid var(--border2);
+      color: var(--acc);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 3px;
+    }
+
+    /* AUDIO PLAYER EMBED */
+    .audio-container {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-left: 3px solid var(--amber);
+      padding: 20px 24px;
+      margin-top: 32px;
+      border-radius: 0 8px 8px 0;
+    }
+    .audio-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    audio {
+      width: 100%;
+      height: 40px;
+      outline: none;
+      border-radius: 4px;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 72px 48px 88px;
+    }
+    .section { margin-bottom: 68px; }
+
+    .section-tag {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 20px;
+    }
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--str);
+      margin-bottom: 22px;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    p {
+      margin-bottom: 18px;
+      font-weight: 400;
+      color: var(--txt);
+    }
+    p:last-child { margin-bottom: 0; }
+    strong { font-weight: 700; color: var(--str); }
+
+    /* Bloco destaque amber */
+    .destaque {
+      background: var(--bg2);
+      border-left: 3px solid var(--amber);
+      padding: 30px 34px;
+      margin: 36px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .destaque p {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--str);
+      line-height: 1.55;
+    }
+
+    /* Bloco acc */
+    .bloco {
+      background: var(--bg2);
+      border-left: 3px solid var(--acc);
+      padding: 24px 30px;
+      margin-bottom: 16px;
+      border-radius: 0 6px 6px 0;
+    }
+    .bloco:last-child { margin-bottom: 0; }
+    .bloco-titulo {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+    .bloco p {
+      font-size: 15px;
+      color: var(--txt);
+      margin-bottom: 10px;
+    }
+    .bloco p:last-child { margin-bottom: 0; }
+
+    .num-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .num-grande {
+      font-size: clamp(56px, 9vw, 88px);
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .num-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--acc);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .steps { margin-top: 32px; }
+    .step {
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .step-num {
+      min-width: 44px; height: 44px;
+      border-radius: 50%;
+      background: #131720;
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+    .step-body { flex: 1; padding-top: 4px; }
+    .step-titulo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--str);
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 15px;
+      color: var(--txt);
+      line-height: 1.65;
+    }
+
+    /* Grade de Valores */
+    .grade {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .grade-item {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 30px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .grade-item::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--amber);
+    }
+    .grade-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin-bottom: 16px;
+    }
+    .grade-valor {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .grade-desc {
+      font-size: 14px;
+      color: var(--txt);
+      line-height: 1.65;
+    }
+    .grade-item.demo {
+      grid-column: 1 / -1;
+      border-color: #263040;
+    }
+    .grade-item.demo::before {
+      background: var(--acc);
+    }
+    .grade-item.demo .grade-valor {
+      font-size: 26px;
+      color: var(--str);
+    }
+
+    #cta {
+      background: var(--bg2);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      padding: 48px 40px;
+      margin-top: 56px;
+      text-align: center;
+    }
+    #cta h2 {
+      font-size: 28px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    #cta p {
+      font-size: 15px;
+      color: var(--acc);
+      margin-bottom: 32px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .btn-demo {
+      display: inline-block;
+      background: var(--amber);
+      color: var(--icon);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 18px 48px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-demo:hover { opacity: 0.86; }
+    .cta-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--acc);
+      margin-top: 20px;
+      letter-spacing: 0.06em;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 0 68px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--acc);
+      letter-spacing: 0.04em;
+    }
+    .footer-id {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--border2);
+    }
+
+    @media (max-width: 600px) {
+      header, main, footer { padding-left: 24px; padding-right: 24px; }
+      h1 { font-size: 30px; }
+      .grade { grid-template-columns: 1fr; }
+      .grade-item.demo { grid-column: auto; }
+      #cta { padding: 32px 22px; }
+      .step { gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<button id="btn-fixo" onclick="toggleAudioLocucao()" aria-label="Tocar ou pausar narração comercial">
+  <svg id="icon-btn-fixo" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="7,4 19,11 7,18" fill="#1A1208"/>
+  </svg>
+</button>
+
+<header>
+  <div class="eyebrow">Estúdio Plá · Smart Player · Processamento Linear Ambiônico</div>
+  <h1>Sua música.<br>Sua identidade.<br><span class="accent">Em qualquer escala.</span></h1>
+  <div class="subtitle">Produção fonográfica gerativa com a assinatura real do artista.</div>
+  <div class="versao-badge">Proposta Comercial · Artistas · 2026</div>
+
+  <div class="audio-container">
+    <div class="audio-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--amber)"><path d="M8 5v14l11-7z"/></svg>
+      Locução Executiva · Apresentação Comercial (Jack Caster)
+    </div>
+    <audio id="audio-locucao" controls preload="metadata">
+      <source src="locucao_smartplayer.aac" type="audio/aac">
+      <source src="ElevenLabs_2026-09-05T20_58_47_Jack Caster_gen_sp100_s50_sb66_se40_m2.mp3" type="audio/mpeg">
+      Seu navegador não suporta o elemento de áudio.
+    </audio>
+  </div>
+</header>
+
+<main>
+
+  <!-- SEÇÃO 1 — O PROBLEMA -->
+  <div class="section">
+    <span class="section-tag">O problema</span>
+
+    <div class="num-wrap">
+      <span class="num-grande">∞</span>
+      <span class="num-label">músicas geradas por dia.<br>Zero com a sua assinatura.</span>
+    </div>
+
+    <p>A indústria musical nunca produziu tanto. E nunca foi tão difícil se diferenciar. As ferramentas de geração de música proliferaram — qualquer pessoa gera qualquer coisa em minutos.</p>
+
+    <p>O problema não é quantidade. É que <strong>nenhuma ferramenta existente protege o que um artista levou anos para construir: identidade.</strong> O resultado é volume sem assinatura, produção sem alma, abundância sem diferença.</p>
+
+    <div class="destaque">
+      <p>Quem não tem um motor calibrado com a própria identidade vai ter essa identidade varrida pela média de todos os outros.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEÇÃO 2 — O QUE É -->
+  <div class="section">
+    <span class="section-tag">O produto</span>
+    <h2>Smart Player — Motor de Identidade Musical Gerativa</h2>
+
+    <p>O Smart Player não é uma ferramenta de geração de música. É um motor calibrado exclusivamente com o <strong>DNA do artista</strong> — voz, arranjo, vocabulário harmônico, estrutura narrativa, groove, identidade de produção. Tudo codificado. Nada genérico.</p>
+
+    <p>Quando o motor está ativo, qualquer tema, qualquer intenção, qualquer demanda vira fonograma com a assinatura do artista. Não uma aproximação. A assinatura real.</p>
+
+    <div class="bloco">
+      <div class="bloco-titulo">O que diferencia</div>
+      <p>Não é a ferramenta — qualquer um tem acesso às mesmas ferramentas. É o protocolo de codificação de identidade que o Estúdio Plá desenvolveu. A engenharia por trás do motor. Isso não existe em nenhum outro lugar.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEÇÃO 3 — COMO FUNCIONA -->
+  <div class="section">
+    <span class="section-tag">Arquitetura</span>
+    <h2>Como funciona</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-titulo">Entrada — qualquer um pode fazer</div>
+          <div class="step-desc">Um tema. Uma intenção. Uma palavra. O artista, o fã, o usuário — qualquer pessoa define o que quer. Sem treinamento, sem configuração.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-titulo">Processamento — dentro do universo do artista</div>
+          <div class="step-desc">O motor cruza a entrada com o DNA codificado do artista em múltiplas camadas simultâneas: letra, melodia, arranjo, produção, dinâmica. O universo é definido. A identidade não negocia com a entrada.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-titulo">Saída — com a sua assinatura</div>
+          <div class="step-desc">Fonograma completo, fiel à identidade do artista. Pronto para uso. Não importa quantas vezes seja gerado — a identidade permanece intacta.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEÇÃO 4 — RUPTURA -->
+  <div class="section">
+    <span class="section-tag">Ruptura</span>
+    <h2>O fã como coautor</h2>
+
+    <p>A ruptura que o Smart Player representa não é tecnológica. É de relação.</p>
+
+    <p>O público deixa de ser receptor passivo de uma obra pronta e passa a ser <strong>coautor dentro de um universo com identidade definida</strong>. Essa identidade não é negociável — está codificada na estrutura. É o que garante autenticidade em qualquer escala.</p>
+
+    <p>Engajamento real. Não consumo — participação. O fã que co-cria uma música não só ouve. Pertence.</p>
+
+    <div class="bloco">
+      <div class="bloco-titulo">O que muda para o artista</div>
+      <p>Produção contínua sem perder a assinatura.</p>
+      <p>Engajamento do público como experiência criativa compartilhada.</p>
+      <p>Escalabilidade real — sem diluição de identidade.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEÇÃO 5 — MODELO COMERCIAL -->
+  <div class="section">
+    <span class="section-tag">Modelo Comercial</span>
+    <h2>Investimento</h2>
+    <p>Três etapas. A primeira sem custo. Sem surpresas no caminho.</p>
+
+    <div class="grade">
+
+      <div class="grade-item demo">
+        <span class="grade-label">Demonstração · Sem custo · Antes de qualquer decisão</span>
+        <div class="grade-valor">Gratuito</div>
+        <div class="grade-desc">Você fornece o tema. O Estúdio gera um fonograma com a sua identidade. Você ouve. Você decide. Sem contrato antecipado. Sem risco. Sem burocracia.</div>
+      </div>
+
+      <div class="grade-item">
+        <span class="grade-label">Setup · Pagamento único</span>
+        <div class="grade-valor">R$ 3.500</div>
+        <div class="grade-desc">Configuração completa do DNA do artista no motor. Primeiro fonograma comercial incluído. Entrega em até 5 dias úteis após coleta de referências.</div>
+      </div>
+
+      <div class="grade-item">
+        <span class="grade-label">Manutenção · Mensal</span>
+        <div class="grade-valor">R$ 890</div>
+        <div class="grade-desc">Geração contínua. Até 8 fonogramas por mês. Suporte técnico e ajustes de DNA incluídos. O motor evolui com o artista.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div id="cta">
+    <h2>Começa com uma conversa.</h2>
+    <p>Sem compromisso. Sem burocracia. Você ouve o resultado antes de assinar qualquer coisa. Uma demonstração. Uma decisão.</p>
+    <a class="btn-demo" href="mailto:contato.estudiopla@gmail.com?subject=Solicita%C3%A7%C3%A3o%20de%20Demonstra%C3%A7%C3%A3o%20-%20Smart%20Player">Solicitar demonstração gratuita</a>
+    <span class="cta-sub">Estúdio Plá · Bauru, São Paulo · contato.estudiopla@gmail.com</span>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-copy">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</div>
+  <div class="footer-id">Smart Player · Proposta Artistas · v1</div>
+</footer>
+
+<script>
+  const audio = document.getElementById('audio-locucao');
+  const btnFixo = document.getElementById('btn-fixo');
+  const iconFixo = document.getElementById('icon-btn-fixo');
+
+  const svgPlay = '<polygon points="7,4 19,11 7,18" fill="#1A1208"/>';
+  const svgPause = '<rect x="6" y="4" width="3.5" height="14" rx="1" fill="#1A1208"/><rect x="12.5" y="4" width="3.5" height="14" rx="1" fill="#1A1208"/>';
+
+  function toggleAudioLocucao() {
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(function(err) {
+        console.warn("Reprodução automática bloqueada pelo navegador:", err);
+      });
+    } else {
+      audio.pause();
+    }
+  }
+
+  function updateIconState() {
+    if (!audio || !iconFixo) return;
+    if (audio.paused) {
+      iconFixo.innerHTML = svgPlay;
+      btnFixo.setAttribute('aria-label', 'Tocar narração comercial');
+    } else {
+      iconFixo.innerHTML = svgPause;
+      btnFixo.setAttribute('aria-label', 'Pausar narração comercial');
+    }
+  }
+
+  if (audio) {
+    audio.addEventListener('play', updateIconState);
+    audio.addEventListener('pause', updateIconState);
+    audio.addEventListener('ended', updateIconState);
+  }
+</script>
+
+</body>
+</html>

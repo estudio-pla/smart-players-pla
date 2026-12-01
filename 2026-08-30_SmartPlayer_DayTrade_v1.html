@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-08-30_SmartPlayer_DayTrade_v1</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--surface:#161A1F;--card:#1D2229;--acc:#5D6879;--txt:#ACB3BD;--txt2:#6B7280;--ts:#C8CDD5;--amber:#D4A83A;--green:#40916C;--red:#B03030;--redl:#E07070;}
+*{margin:0;padding:0;box-sizing:border-box;font-style:normal;}
+body{background:var(--bg);color:var(--txt);font-family:"Quicksand",sans-serif;font-weight:400;line-height:1.6;min-height:100vh;padding-bottom:80px;}
+#btn-fab{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.3);transition:transform .2s,box-shadow .2s;color:#1A1208;font-size:20px;padding-left:2px;font-family:"Quicksand",sans-serif;}
+#btn-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(212,168,58,.5);}
+#btn-fab.loading{animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.header{background:var(--surface);border-bottom:2px solid var(--amber);padding:28px 20px 20px;text-align:center;}
+.header-eyebrow{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--amber);text-transform:uppercase;margin-bottom:10px;}
+.header h1{font-size:clamp(22px,5vw,34px);font-weight:700;color:var(--ts);margin-bottom:6px;}
+.header-meta{font-size:12px;color:var(--txt2);}
+.api-bar{background:var(--card);border-bottom:1px solid var(--surface);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.api-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;white-space:nowrap;}
+#api-input{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--acc);color:var(--txt);padding:7px 12px;border-radius:6px;font-family:"Quicksand",sans-serif;font-size:12px;font-weight:600;}
+#api-input:focus{outline:none;border-color:var(--amber);}
+.api-save{padding:7px 14px;background:var(--acc);color:var(--ts);border:none;border-radius:6px;font-family:"Quicksand",sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.api-save:hover{background:var(--amber);color:var(--bg);}
+#api-st{font-size:10px;color:var(--acc);white-space:nowrap;}
+.api-ok{color:var(--green) !important;}
+.audio-bar{max-width:860px;margin:8px auto;padding:10px 16px;background:var(--card);border:1px solid var(--acc);border-radius:8px;display:none;align-items:center;gap:12px;width:calc(100% - 32px);}
+.audio-bar.on{display:flex;}
+.audio-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;white-space:nowrap;}
+.prog-wrap{flex:1;height:3px;background:var(--surface);border-radius:2px;cursor:pointer;}
+.prog-bar{height:100%;width:0%;background:var(--amber);border-radius:2px;transition:width .1s linear;}
+#aud-time{font-size:11px;color:var(--acc);font-weight:600;white-space:nowrap;}
+.nav{display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--card);padding:0 8px;gap:2px;-ms-overflow-style:none;scrollbar-width:none;position:sticky;top:0;z-index:100;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-tab{padding:12px 13px;font-size:11px;font-weight:700;color:var(--txt2);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;background:none;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;transition:all .2s;}
+.nav-tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+.nav-tab:hover{color:var(--txt);}
+.sec{display:none;padding:20px 16px;max-width:860px;margin:0 auto;}
+.sec.active{display:block;}
+.sec-ttl{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--card);}
+.sec-sep{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:2px;text-transform:uppercase;margin:22px 0 12px;padding:7px 0;border-bottom:1px solid var(--card);}
+.card{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:16px;margin-bottom:12px;}
+.card-a{border-left:3px solid var(--amber);}
+.card-g{border-left:3px solid var(--acc);}
+.ctag{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:6px;}
+.ctit{font-size:14px;font-weight:700;color:var(--ts);margin-bottom:6px;}
+.cbody{font-size:13px;color:var(--txt);line-height:1.75;}
+.cdet{font-size:12px;color:var(--txt2);line-height:1.75;margin-top:10px;display:none;}
+.cdet.open{display:block;}
+.ctog{font-size:10px;font-weight:700;color:var(--amber);background:none;border:none;cursor:pointer;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;margin-top:8px;padding:0;display:block;}
+.btn-nar{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:transparent;border:1px solid var(--amber);color:var(--amber);border-radius:6px;font-family:"Quicksand",sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;margin-top:10px;}
+.btn-nar:hover{background:var(--amber);color:var(--bg);}
+.btn-nar:disabled{opacity:.4;cursor:not-allowed;}
+.filters{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.fbtn{padding:5px 13px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--txt2);font-family:"Quicksand",sans-serif;transition:all .2s;}
+.fbtn.active{background:var(--amber);color:var(--bg);border-color:var(--amber);}
+.score-bar{display:flex;justify-content:center;gap:32px;margin-bottom:16px;padding:16px;background:var(--card);border:1px solid var(--acc);border-radius:8px;}
+.sc-item{text-align:center;}
+.sc-num{font-size:32px;font-weight:700;line-height:1;}
+.sc-label{font-size:9px;font-weight:700;color:var(--txt2);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.sc-a .sc-num{color:#2DD4BF;}
+.sc-e .sc-num{color:#F87171;}
+.sc-t .sc-num{color:var(--txt2);}
+.game-wrap{text-align:center;}
+#game-cv{width:100%;max-width:640px;height:260px;background:#0A0C10;border:1px solid var(--acc);border-radius:8px;display:block;margin:0 auto 14px;}
+.g-pattern{display:inline-block;background:rgba(212,168,58,.12);border:1px solid var(--amber);color:var(--amber);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 12px;border-radius:20px;margin-bottom:10px;}
+.g-q{font-size:15px;font-weight:700;color:var(--ts);margin-bottom:14px;}
+.g-btns{display:flex;gap:12px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;}
+.btn-buy{padding:13px 28px;background:#0B4F40;color:#2DD4BF;border:1px solid #2DD4BF;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.btn-buy:hover{background:#2DD4BF;color:var(--bg);}
+.btn-sell{padding:13px 28px;background:#4F0B0B;color:#F87171;border:1px solid #F87171;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.btn-sell:hover{background:#F87171;color:var(--bg);}
+.btn-next-g{padding:12px 28px;background:var(--amber);color:#1A1208;border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;transition:opacity .2s;display:none;}
+.btn-next-g:hover{opacity:.85;}
+.g-result{background:var(--card);border-radius:8px;padding:16px;margin:12px 0;display:none;text-align:left;}
+.g-result.gain{border:1px solid #2DD4BF;}
+.g-result.loss{border:1px solid #F87171;}
+.g-rl{font-size:18px;font-weight:700;margin-bottom:8px;}
+.gain .g-rl{color:#2DD4BF;}
+.loss .g-rl{color:#F87171;}
+.g-rt{font-size:13px;color:var(--txt);line-height:1.7;}
+.diario-rec{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:20px;text-align:center;margin-bottom:20px;}
+.rec-st{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--txt2);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);}
+.rec-dot.on{background:#F87171;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.rec-timer{font-size:48px;font-weight:300;color:var(--ts);font-variant-numeric:tabular-nums;letter-spacing:4px;margin-bottom:16px;}
+.btn-rec{width:64px;height:64px;border-radius:50%;background:var(--card);border:2px solid var(--acc);color:var(--txt);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .2s;}
+.btn-rec.on{background:#4F0B0B;border-color:#F87171;color:#F87171;}
+.btn-rec:hover{border-color:var(--amber);color:var(--amber);}
+.rec-hint{font-size:11px;color:var(--txt2);margin-top:12px;}
+.grav-item{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.grav-info{flex:1;min-width:0;}
+.grav-data{font-size:11px;color:var(--amber);font-weight:700;margin-bottom:2px;}
+.grav-dur{font-size:10px;color:var(--txt2);}
+.grav-btns{display:flex;gap:8px;}
+.grav-btn{padding:6px 12px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;transition:all .2s;border:1px solid var(--acc);background:transparent;color:var(--txt2);}
+.grav-btn:hover{border-color:var(--amber);color:var(--amber);}
+.grav-btn.del:hover{border-color:#F87171;color:#F87171;}
+.empty-st{text-align:center;padding:40px 20px;color:var(--txt2);font-size:13px;line-height:2;}
+.gen-sel{width:100%;background:var(--card);border:1px solid var(--acc);color:var(--txt);padding:12px 16px;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:600;margin-bottom:12px;appearance:none;cursor:pointer;}
+.gen-sel:focus{outline:none;border-color:var(--amber);}
+.style-badge{display:inline-block;background:rgba(212,168,58,.1);border:1px solid rgba(212,168,58,.3);color:var(--amber);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:16px;}
+.gen-btn{width:100%;padding:14px;background:var(--amber);color:#1A1208;border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;transition:opacity .2s;}
+.gen-btn:hover{opacity:.85;}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;}
+.loading-b{text-align:center;padding:32px;display:none;}
+.spinner{width:32px;height:32px;border:3px solid var(--card);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+.loading-t{font-size:13px;color:var(--amber);font-weight:600;letter-spacing:2px;}
+.out-block{background:var(--surface);border:1px solid var(--acc);border-radius:8px;margin-bottom:12px;overflow:hidden;}
+.out-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--acc);}
+.out-lbl{font-size:10px;font-weight:700;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;}
+.char-c{font-size:10px;font-weight:600;color:var(--txt2);}
+.ok-c{color:var(--green);}
+.warn-c{color:var(--redl);}
+.copy-btn{position:sticky;top:8px;padding:5px 12px;background:var(--acc);color:var(--txt);border:none;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;font-family:"Quicksand",sans-serif;transition:all .2s;}
+.copy-btn:hover{background:var(--amber);color:var(--bg);}
+.copy-btn.cp{background:var(--green);color:var(--bg);}
+.out-content{padding:14px;font-size:12px;color:var(--txt);white-space:pre-wrap;line-height:1.75;max-height:320px;overflow-y:auto;}
+.json-block{background:var(--surface);border:1px solid var(--acc);border-radius:8px;overflow:hidden;}
+.json-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--acc);}
+.json-c{padding:14px;font-size:10px;color:var(--txt2);white-space:pre-wrap;max-height:540px;overflow-y:auto;font-family:"Courier New",monospace;line-height:1.6;}
+.footer{text-align:center;padding:24px 16px;font-size:10px;color:var(--txt2);border-top:1px solid var(--card);margin-top:40px;letter-spacing:.5px;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:2px;}
+@media(max-width:600px){.api-bar{padding:10px 12px;}.g-btns{gap:8px;}.btn-buy,.btn-sell{padding:11px 18px;font-size:13px;}.score-bar{gap:20px;}.rec-timer{font-size:36px;}}
+</style>
+</head>
+<body>
+
+<button id="btn-fab" onclick="fabAction()" title="Play / Pause narração">▶</button>
+<audio id="main-audio" style="display:none"></audio>
+
+<div class="header">
+  <div class="header-eyebrow">Estúdio Plá · Smart Player</div>
+  <h1>Day Trade</h1>
+  <div class="header-meta">Mini Índice (WIN) · Mini Dólar (WDO) · B3 · v1.0 · 30.08.2026</div>
+</div>
+
+<div class="api-bar">
+  <span class="api-label">Gemini API</span>
+  <input type="password" id="api-input" placeholder="Cole sua chave API Gemini aqui">
+  <button class="api-save" onclick="saveKey()">Salvar</button>
+  <span id="api-st">Não configurada</span>
+</div>
+
+<div id="audio-bar" class="audio-bar">
+  <span class="audio-label">Charon</span>
+  <div class="prog-wrap" onclick="seekAud(event)"><div id="prog-bar" class="prog-bar"></div></div>
+  <span id="aud-time">0:00</span>
+</div>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="showTab('fundamentos',this)">Fundamentos</button>
+  <button class="nav-tab" onclick="showTab('estrategias',this)">Estratégias</button>
+  <button class="nav-tab" onclick="showTab('stoploss',this)">Stop Loss</button>
+  <button class="nav-tab" onclick="showTab('mentalidade',this)">Mentalidade</button>
+  <button class="nav-tab" onclick="showTab('game',this)">Game</button>
+  <button class="nav-tab" onclick="showTab('diario',this)">Diário</button>
+  <button class="nav-tab" onclick="showTab('musica',this)">Música</button>
+  <button class="nav-tab" onclick="showTab('dna',this)">DNA</button>
+</nav>
+
+<div class="sec active" id="tab-fundamentos">
+  <div class="sec-ttl">Fundamentos do Day Trade</div>
+  <div id="fund-ct"></div>
+</div>
+
+<div class="sec" id="tab-estrategias">
+  <div class="sec-ttl">Estratégias Operacionais</div>
+  <div class="filters" id="est-flt"></div>
+  <div id="est-ct"></div>
+</div>
+
+<div class="sec" id="tab-stoploss">
+  <div class="sec-ttl">Stop Loss — Todos os Mecanismos</div>
+  <div id="sl-ct"></div>
+</div>
+
+<div class="sec" id="tab-mentalidade">
+  <div class="sec-ttl">Mentalidade do Trader Profissional</div>
+  <div id="ment-ct"></div>
+</div>
+
+<div class="sec" id="tab-game">
+  <div class="sec-ttl">Trader Trainer — Simulador de Decisão</div>
+  <div class="score-bar">
+    <div class="sc-item sc-a"><div class="sc-num" id="sc-a">0</div><div class="sc-label">Acertos</div></div>
+    <div class="sc-item sc-t"><div class="sc-num" id="sc-t">0</div><div class="sc-label">Total</div></div>
+    <div class="sc-item sc-e"><div class="sc-num" id="sc-e">0</div><div class="sc-label">Erros</div></div>
+  </div>
+  <div class="game-wrap">
+    <div id="g-pat" class="g-pattern">Carregando...</div>
+    <canvas id="game-cv"></canvas>
+    <div class="g-q" id="g-q">Analise o gráfico. Qual é sua decisão?</div>
+    <div class="g-btns" id="g-btns">
+      <button class="btn-buy" onclick="decide('BUY')">▲ Comprar</button>
+      <button class="btn-sell" onclick="decide('SELL')">▼ Vender</button>
+    </div>
+    <div class="g-result" id="g-result">
+      <div class="g-rl" id="g-rl"></div>
+      <div class="g-rt" id="g-rt"></div>
+    </div>
+    <button class="btn-next-g" id="btn-next" onclick="nextScenario()">Próximo Desafio →</button>
+  </div>
+</div>
+
+<div class="sec" id="tab-diario">
+  <div class="sec-ttl">Diário do Trader</div>
+  <div class="diario-rec">
+    <div class="rec-st"><div class="rec-dot" id="rec-dot"></div><span id="rec-stxt">Pronto para gravar</span></div>
+    <div class="rec-timer" id="rec-timer">0:00</div>
+    <button class="btn-rec" id="btn-rec" onclick="toggleRec()"><span id="rec-ic">🎙</span></button>
+    <div class="rec-hint">Pressione para iniciar · Pressione novamente para parar e salvar</div>
+  </div>
+  <div class="sec-ttl" style="margin-top:24px;">Gravações Salvas</div>
+  <div id="grav-list"></div>
+</div>
+
+<div class="sec" id="tab-musica">
+  <div class="sec-ttl">Gerador de Músicas Educacionais</div>
+  <div class="card card-a" style="margin-bottom:20px;">
+    <span class="ctag">Como funciona</span>
+    <div class="cbody">Selecione o tópico. O sistema gera uma música nova — sempre diferente — sobre esse conteúdo, no estilo musical travado para o tema. Os 3 blocos gerados vão direto para o Suno AI.</div>
+  </div>
+  <label class="ctag" style="display:block;margin-bottom:8px;">Tópico</label>
+  <select class="gen-sel" id="mus-sel" onchange="updStyle()"></select>
+  <div id="mus-style" class="style-badge"></div>
+  <button class="gen-btn" id="btn-gen" onclick="gerarMusica()">Gerar Nova Música</button>
+  <div class="loading-b" id="load-mus"><div class="spinner"></div><div class="loading-t">Compondo...</div></div>
+  <div id="mus-out"></div>
+</div>
+
+<div class="sec" id="tab-dna">
+  <div class="sec-ttl">Base de Conhecimento — DNA Completo</div>
+  <div class="json-block">
+    <div class="json-head">
+      <span class="out-lbl">DNA v1.0</span>
+      <button class="copy-btn" onclick="copDNA(this)">Copiar</button>
+    </div>
+    <div class="json-c" id="dna-d"></div>
+  </div>
+</div>
+
+<footer class="footer">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</footer>
+
+<script>
+const F=[{id:"f1",titulo:"O que é Day Trade",corpo:"Day trade é quando você compra ou vende um ativo financeiro e encerra a operação no mesmo dia. Sem exceção. Você não dorme com posição aberta. É uma modalidade que exige atenção, disciplina e estudo — mas que qualquer pessoa maior de 18 anos pode aprender e praticar.",detalhe:"No day trade, você lucra com a variação do preço ao longo do dia. Se comprar mais barato e vender mais caro, você ganhou. Se vender mais caro e comprar de volta mais barato (operação vendida), também ganhou. A direção do mercado não importa — o que importa é estar no lado certo, na hora certa, com risco controlado.",loc:"Day trade é quando você compra ou vende um ativo e encerra tudo no mesmo dia. Sem exceção. Não há posição aberta no dia seguinte. É uma modalidade que exige disciplina, estudo e atenção — mas que qualquer pessoa maior de dezoito anos pode aprender e praticar com consistência."},
+{id:"f2",titulo:"Mini Índice (WIN)",corpo:"O Mini Índice é um contrato futuro que acompanha o Ibovespa, o principal índice da bolsa brasileira. Quando as ações sobem, o Mini Índice sobe junto. Quando caem, ele cai. Cada ponto do contrato vale R$ 0,20.",detalhe:"Se você comprar 1 contrato e o mercado subir 500 pontos, você ganha R$ 100,00 (500 × R$ 0,20). O Mini Índice é volátil e reage fortemente às bolsas americanas e ao cenário macro. É chamado de mini porque é a versão reduzida do contrato cheio — acessível para pessoas físicas com menos capital.",loc:"O Mini Índice é um contrato futuro baseado no Ibovespa. Cada ponto vale vinte centavos. Se o mercado subir quinhentos pontos e você estiver comprado, você ganha cem reais por contrato. É volátil e reage ao cenário econômico nacional e internacional."},
+{id:"f3",titulo:"Mini Dólar (WDO)",corpo:"O Mini Dólar é um contrato futuro que acompanha o preço do dólar americano em reais. Cada ponto vale R$ 10,00. Permite operar a variação cambial sem precisar comprar dólares fisicamente.",detalhe:"O Mini Dólar respeita muito bem regiões técnicas — suportes, resistências, VWAP e ajuste diário. É considerado mais previsível em suas zonas de liquidez do que o Mini Índice. Um movimento de 5 pontos equivale a R$ 50,00 por contrato operado.",loc:"O Mini Dólar é um contrato futuro que acompanha o dólar americano frente ao real. Cada ponto vale dez reais. Ele opera de forma mais técnica e travada em zonas de liquidez, respeitando bem suportes, resistências e o VWAP do dia."},
+{id:"f4",titulo:"O que é a B3",corpo:"A B3 é a Bolsa de Valores do Brasil, localizada em São Paulo. É o único lugar onde os contratos futuros brasileiros são negociados, garantindo que todas as operações sejam liquidadas corretamente.",detalhe:"A B3 funciona como câmara de compensação entre compradores e vendedores. Define as margens de garantia necessárias para operar cada contrato, os horários de funcionamento e as regras do mercado. Toda operação realizada na B3 é garantida por ela.",loc:"A B3 é a Bolsa de Valores do Brasil. É onde todos os contratos futuros são negociados. Ela garante que toda operação seja liquidada corretamente, define as regras do mercado e os horários de funcionamento."},
+{id:"f5",titulo:"Alavancagem e Margem de Garantia",corpo:"Para operar contratos futuros, você não precisa do valor total do contrato. Você deposita uma margem de garantia — uma fração do valor — que permite movimentar um capital muito maior. Isso é alavancagem.",detalhe:"A alavancagem amplifica resultados nos dois sentidos: potencializa os ganhos, mas também potencializa as perdas na mesma proporção. Por isso, o gerenciamento de risco é a base de tudo. Nunca opere sem um stop loss definido antes de entrar na posição.",loc:"Para operar contratos futuros, você deposita apenas uma fração do valor total — isso é a margem de garantia. Esse mecanismo se chama alavancagem. Ele amplifica os ganhos, mas também amplifica as perdas. Por isso o gerenciamento de risco é a base de tudo."},
+{id:"f6",titulo:"Horários e Volatilidade",corpo:"Mini Índice: das 9h às 17h55. Mini Dólar: das 9h às 18h. A volatilidade é maior na abertura e no fechamento do mercado — os momentos de maior risco e também de maior oportunidade.",detalhe:"Os primeiros 30 minutos de pregão (das 9h às 9h30) são os de maior volatilidade e maior risco. Muitos traders iniciantes preferem aguardar a estabilização antes de abrir posições. O horário do almoço — das 12h às 13h30 — costuma ter a menor liquidez do dia.",loc:"O Mini Índice funciona das nove às dezessete horas e cinquenta e cinco. O Mini Dólar vai até as dezoito horas. A maior volatilidade acontece na abertura e no fechamento. Muitos traders aguardam até às nove e meia antes de entrar no mercado."}];
+
+const E=[{id:"c1",cat:"Tendência",desc:"Identificar a direção predominante e operar a favor do movimento principal.",itens:[{id:"e1",nome:"Seguimento de Média Móvel",resumo:"Compra quando o preço está acima das médias. Vende quando está abaixo. As mais usadas são MMA 9, 20 e 200.",detalhe:"Médias móveis são linhas que acompanham o preço ao longo do tempo. A MMA 200 define a tendência primária. Quando o preço está acima das médias de curto e longo prazo, o viés é comprador. Nunca opere contra a tendência primária sem justificativa técnica sólida.",loc:"A estratégia de seguimento de média móvel usa linhas que acompanham o preço. As mais usadas são de 9, 20 e 200 períodos. Quando o preço está acima das médias, o viés é de compra. Quando está abaixo, é de venda."},
+{id:"e2",nome:"Cruzamento de Médias",resumo:"Média curta cruzando a longa para cima = compra. Para baixo = venda.",detalhe:"O cruzamento da MMA 9 com a MMA 21 é um dos sinais mais clássicos. Quando a média mais rápida cruza a mais lenta de baixo para cima, temos sinal de compra. O cruzamento inverso indica venda. Funciona melhor em mercados com tendência definida.",loc:"No cruzamento de médias, quando uma média curta — como a de 9 períodos — cruza uma mais longa de baixo para cima, temos um sinal de compra. O cruzamento no sentido contrário indica venda. É uma das entradas mais clássicas do mercado."},
+{id:"e3",nome:"Canais de Tendência — LTA e LTB",resumo:"Compra no toque da Linha de Tendência de Alta. Vende no toque da Linha de Tendência de Baixa.",detalhe:"A LTA conecta os fundos ascendentes. A LTB conecta os topos descendentes. O toque nessas linhas, combinado com um candle confirmatório, oferece entradas de alta probabilidade a favor da tendência estabelecida.",loc:"As linhas de tendência conectam os fundos numa alta e os topos numa baixa. A linha de tendência de alta é suporte — compra-se quando o preço toca e rejeita. A linha de tendência de baixa é resistência — vende-se no toque com confirmação."}]},
+{id:"c2",cat:"Pullback",desc:"Aproveitar recuos temporários na tendência para entrar com melhor relação risco/retorno.",itens:[{id:"e4",nome:"Pullback — Recuo na Baixa",resumo:"Em tendência de baixa, vender no topo do repique temporário de alta.",detalhe:"Em queda, o preço sobe brevemente antes de retomar a direção principal. A estratégia é aguardar o preço subir até uma zona de resistência — média móvel, Fibonacci, topo anterior — e então vender, aproveitando a retomada da queda.",loc:"O pullback na baixa é quando o mercado em queda sobe temporariamente antes de continuar caindo. A estratégia é vender nesse repique — quando o preço volta a uma resistência — para pegar a próxima perna de queda."},
+{id:"e5",nome:"Throwback — Recuo na Alta",resumo:"Em tendência de alta, comprar no fundo do recuo temporário de baixa.",detalhe:"Em alta, o preço recua brevemente antes de retomar o movimento comprador. Aguarda-se o preço cair até uma zona de suporte — média móvel, Fibonacci, fundo anterior — e então compra-se, aproveitando a retomada da alta.",loc:"O throwback na alta é quando o mercado em subida recua temporariamente antes de continuar. A estratégia é comprar nesse recuo — quando o preço chega a uma zona de suporte — para pegar a próxima perna de alta."},
+{id:"e6",nome:"Pullback na Média Móvel",resumo:"Preço se afasta da média, retorna e testa como suporte ou resistência. Entrada no toque.",detalhe:"Na alta, a média funciona como suporte dinâmico — compra-se quando o preço toca e rejeita. Na baixa, é resistência dinâmica — vende-se no toque. O candle de confirmação é obrigatório.",loc:"No pullback na média móvel, o preço se afasta da média e retorna para testá-la. Na alta, a média vira suporte — compra-se no toque com confirmação. Na baixa, vira resistência — vende-se no toque."},
+{id:"e7",nome:"Pullback de Rompimento",resumo:"Preço rompe um nível e retorna para testá-lo. O antigo teto vira o novo piso.",detalhe:"Depois que o preço rompe uma resistência relevante, frequentemente volta para testar essa região agora como suporte. Esse teste é o pullback de rompimento — uma das entradas de maior probabilidade do mercado.",loc:"Quando o preço rompe uma resistência, ele muitas vezes volta para testar essa região. O antigo teto vira o novo piso. A estratégia é aguardar essa volta e comprar na confirmação do suporte."}]},
+{id:"c3",cat:"Rompimento",desc:"Capturar aceleração de preço quando zonas de consolidação são superadas com força.",itens:[{id:"e8",nome:"Rompimento de Suporte e Resistência",resumo:"Compra ao superar topo relevante com força. Venda ao romper fundo relevante.",detalhe:"Suportes e resistências são zonas onde compradores e vendedores historicamente se enfrentam. Quando rompidos com volume e força, o preço tende a continuar na direção do rompimento. O fechamento acima ou abaixo do nível é a confirmação.",loc:"Suportes são onde o preço pára de cair. Resistências são onde pára de subir. Quando esses níveis são rompidos com força, o preço tende a continuar. Compra-se acima de uma resistência rompida. Vende-se abaixo de um suporte rompido."},
+{id:"e9",nome:"Rompimento de Padrões Gráficos",resumo:"Pivô de Alta, Bandeiras, Triângulos, Flâmulas — entradas no rompimento da figura.",detalhe:"Pivô de Alta: nova máxima acima do último topo — sinal comprador. Pivô de Baixa: nova mínima abaixo do último fundo — sinal vendedor. Bandeiras e triângulos indicam consolidação antes da continuação do movimento principal.",loc:"Os padrões gráficos são figuras que se repetem e sinalizam o que tende a acontecer. O pivô de alta é quando o preço faz uma nova máxima. O pivô de baixa é o contrário. Bandeiras e triângulos indicam pausa antes da continuação."},
+{id:"e10",nome:"Rompimento Falso — Trap",resumo:"O preço rompe, não sustenta e reverte. Opera-se contra o rompimento falso.",detalhe:"O trap é uma armadilha: o preço rompe um nível importante, atrai traders, e rapidamente retorna. Identificar o rompimento falso e operar no sentido contrário é uma das estratégias mais lucrativas — mas exige experiência e leitura rápida.",loc:"O rompimento falso, ou trap, é quando o preço rompe um nível importante mas não sustenta e volta rapidamente. A estratégia é identificar esse engano e operar na direção contrária, aproveitando a reversão forçada."}]},
+{id:"c4",cat:"Reversão",desc:"Capturar o fim de um movimento e o início da mudança de direção.",itens:[{id:"e11",nome:"Padrões de Candlestick Reversão",resumo:"Martelo, Estrela Cadente, Engolfo nos extremos do gráfico sinalizam virada de direção.",detalhe:"Martelo: pavio longo abaixo, corpo pequeno no topo — reversão de baixa para alta. Estrela Cadente: pavio longo acima, corpo pequeno — reversão de alta para baixa. Engolfo de Alta: vela verde que engloba a vermelha anterior. Engolfo de Baixa: o inverso.",loc:"Os padrões de candlestick sinalizam possíveis reversões. O martelo tem pavio longo abaixo e indica reversão de baixa para alta. A estrela cadente tem pavio longo acima e indica reversão de alta para baixa. O engolfo ocorre quando uma vela engloba completamente a anterior."},
+{id:"e12",nome:"Divergência de Osciladores",resumo:"Preço faz novo extremo mas o IFR não acompanha — sinal de esgotamento.",detalhe:"Divergência de baixa: preço faz topo mais alto, IFR faz topo mais baixo — esgotamento comprador. Divergência de alta: preço faz fundo mais baixo, IFR faz fundo mais alto — esgotamento vendedor. São sinais de alerta, não de entrada imediata.",loc:"A divergência acontece quando o preço vai numa direção mas o oscilador vai na outra. Se o preço faz um topo mais alto, mas o IFR faz um topo mais baixo, o movimento está perdendo força. É um sinal de possível reversão."},
+{id:"e13",nome:"Bandas de Bollinger — Reversão",resumo:"Preço fecha fora da banda e retorna — sinal de reversão no sentido contrário.",detalhe:"As Bandas de Bollinger são envolventes baseadas em desvio padrão. Fechamento fora da banda superior e retorno: sinal de venda. Fechamento fora da banda inferior e retorno: sinal de compra. Funciona melhor em mercados lateralizados.",loc:"As Bandas de Bollinger envolvem o preço com base em desvio padrão. Quando o preço fecha fora da banda e na vela seguinte retorna para dentro, é um sinal de reversão. Acima da banda: possível venda. Abaixo: possível compra."}]},
+{id:"c5",cat:"Quantitativo",desc:"Estratégias baseadas em estatísticas, fluxo de ordens e zonas institucionais.",itens:[{id:"e14",nome:"Retração de Fibonacci",resumo:"Compra ou venda nos níveis 38,2%, 50% ou 61,8% da pernada anterior.",detalhe:"Fibonacci usa proporções matemáticas que coincidem com zonas onde o mercado frequentemente reage. Após um movimento direcional forte, o preço costuma recuar até um desses níveis antes de retomar a direção original.",loc:"Fibonacci usa proporções matemáticas para identificar zonas de suporte e resistência. Os níveis de trinta e oito vírgula dois, cinquenta e sessenta e um vírgula oito por cento são os mais respeitados. Após um movimento forte, o preço frequentemente recua até um desses níveis."},
+{id:"e15",nome:"Retorno à Média — VWAP",resumo:"Preço se afasta do VWAP e tende a retornar. Opera-se o movimento de volta.",detalhe:"O VWAP é o preço médio ponderado pelo volume do dia — a referência dos players institucionais. Quando o preço se afasta muito do VWAP, a força estatística o puxa de volta ao equilíbrio. Operar esse retorno é uma das estratégias mais usadas por profissionais.",loc:"O VWAP é o preço médio ponderado pelo volume. É a referência dos grandes players do mercado. Quando o preço se afasta muito do VWAP, ele tende a voltar. Operar esse retorno é uma das estratégias mais usadas por traders profissionais."},
+{id:"e16",nome:"Gap Fill — Fechamento de Gap",resumo:"O mercado abre com gap e há tendência estatística de fechá-lo durante o pregão.",detalhe:"Gap é quando o preço de abertura está muito acima ou abaixo do fechamento anterior. Estatisticamente, a maioria dos gaps é fechada durante o pregão. Se o mercado abriu muito acima, muitos traders vendem esperando o retorno ao preço de ajuste.",loc:"Gap é quando o mercado abre longe do fechamento anterior. Há uma forte tendência estatística de que esse gap seja fechado durante o pregão. Se abriu muito acima, vende-se esperando retorno ao ajuste. Se abriu abaixo, compra-se."},
+{id:"e17",nome:"Tape Reading — Fluxo de Ordens",resumo:"Leitura do Book e Times & Trades para identificar onde os grandes players atuam.",detalhe:"Tape Reading é a análise em tempo real do fluxo de ordens: o Book de Ofertas mostra onde compradores e vendedores estão posicionados; o Times & Trades registra cada negócio executado. Identifica a agressão — pressão compradora ou vendedora dominante.",loc:"Tape Reading é a leitura direta do fluxo de ordens. O Book mostra onde compradores e vendedores estão. O Times and Trades registra cada negócio em tempo real. Quem domina o tape reading consegue identificar quando os grandes players estão atuando."}]}];
+
+const SL=[{id:"sl1",tipo:"Tipo de Execução",nome:"Stop Loss Físico",resumo:"Ordem registrada na bolsa. Dispara automaticamente mesmo se sua plataforma travar.",detalhe:"O stop físico fica registrado no servidor da B3. Quando o preço atinge o gatilho, a ordem é executada automaticamente — sem depender da sua plataforma ou conexão. É o tipo mais seguro e o único recomendado para day traders.",loc:"O stop loss físico é uma ordem registrada diretamente na bolsa. Quando o preço atinge o nível definido, a ordem é executada automaticamente — mesmo se sua plataforma travar. É a forma mais segura de proteger seu capital."},
+{id:"sl2",tipo:"Tipo de Execução",nome:"Stop Loss Mental",resumo:"Fechamento manual no nível predefinido. Exposto a falha emocional. Não recomendado.",detalhe:"O stop mental é quando o trader decide fechar manualmente ao atingir um nível predefinido. O problema: sob pressão, a emoção frequentemente impede a execução. O trader espera mais um pouco e o prejuízo cresce. Apenas traders muito experientes o utilizam com disciplina.",loc:"O stop mental é quando você decide fechar a posição manualmente ao atingir um nível. O problema é que a emoção frequentemente impede a execução no momento certo. Para iniciantes, o stop físico é sempre a escolha correta."},
+{id:"sl3",tipo:"Proteção Dinâmica",nome:"Trailing Stop — Stop Móvel",resumo:"O stop acompanha o preço a favor da operação, garantindo parte crescente do lucro.",detalhe:"O trailing stop move-se junto com o preço quando ele vai a seu favor. Se você comprou e o preço sobe, o trailing stop sobe junto. Quando o preço cai, o stop fica fixo no último nível alcançado. Você captura grande parte do movimento sem sair antes do fim.",loc:"O trailing stop é dinâmico. Quando o preço vai a seu favor, o stop se move junto. Quando o preço reverte, o stop fica fixo. Assim, você garante parte do lucro sem precisar monitorar cada tick do mercado."},
+{id:"sl4",tipo:"Proteção Dinâmica",nome:"Breakeven — Mover para o Zero",resumo:"Move o stop para o preço de entrada após o trade andar 1:1. Elimina o risco.",detalhe:"Breakeven é deslocar o stop para o ponto de entrada assim que o preço caminha suficientemente a favor. Quando acionado, o pior cenário vira empate — zero risco financeiro na operação restante. Geralmente ativado ao atingir a relação 1:1.",loc:"Breakeven é mover o stop para o preço de entrada. Quando o preço anda a favor, você desloca o stop para onde comprou ou vendeu. Assim, no pior caso, você empata — sem risco de perda. É uma das técnicas mais importantes de proteção de capital."},
+{id:"sl5",tipo:"Proteção Dinâmica",nome:"Stop Parcial",resumo:"Encerra parte dos contratos em níveis intermediários, reduzindo a exposição gradualmente.",detalhe:"O stop parcial reduz o lote antes de atingir o stop cheio. Se você opera 5 contratos e o preço se move contra você, pode encerrar 3 num nível intermediário, reduzindo a exposição enquanto avalia o cenário.",loc:"O stop parcial permite encerrar parte da posição antes de atingir o stop cheio. Se você opera cinco contratos, pode fechar três numa zona intermediária, reduzindo o risco enquanto mantém parte da posição aberta."},
+{id:"sl6",tipo:"Metodológico",nome:"Stop Técnico",resumo:"Posicionado onde a tese de entrada é invalidada. Respeita a estrutura do gráfico.",detalhe:"O stop técnico é o mais recomendado: você posiciona o stop onde o mercado provaria que sua análise estava errada. Comprou em suporte — stop abaixo do suporte. Vendeu em resistência — stop acima da resistência.",loc:"O stop técnico é posicionado onde o mercado indicaria que sua análise estava errada. Se você comprou num suporte, o stop vai abaixo desse suporte. Se vendeu numa resistência, vai acima. É o tipo de stop mais alinhado com a leitura técnica."},
+{id:"sl7",tipo:"Metodológico",nome:"Stop Financeiro",resumo:"Baseado em valor monetário máximo de perda por operação — independente do gráfico.",detalhe:"Define uma perda máxima em reais por operação. Simples, mas pode resultar em stops muito próximos (expostos ao ruído) ou muito afastados (excesso de risco). Idealmente combinado com análise técnica.",loc:"O stop financeiro define uma perda máxima em reais por operação. Por exemplo: nunca perder mais de cem reais por trade. É simples, mas pode não respeitar a estrutura técnica do gráfico."},
+{id:"sl8",tipo:"Metodológico",nome:"Stop por Volatilidade — ATR",resumo:"Stop calculado com base na amplitude média do mercado no período.",detalhe:"O ATR mede a volatilidade média do ativo. Um stop baseado em ATR é posicionado a um múltiplo da volatilidade — por exemplo, 2 × ATR abaixo da entrada. Em dias mais voláteis, o stop fica mais largo. Em dias calmos, mais próximo.",loc:"O stop por volatilidade usa o indicador ATR, que mede a amplitude média de movimento do mercado. O stop é posicionado a um múltiplo dessa volatilidade. Em dias mais voláteis, o stop fica mais largo. Em dias calmos, mais próximo."},
+{id:"sl9",tipo:"Metodológico",nome:"Stop Temporal — Time Stop",resumo:"Encerra a posição pelo tempo se o preço não se mover a favor em X candles.",detalhe:"Se o preço fica parado por um número de candles sem ir a favor, fecha-se a posição para liberar a margem e evitar o risco de tempo. Útil quando a tese era de um movimento rápido e o mercado não responde.",loc:"O stop temporal encerra a operação pelo tempo. Se o preço não se mover a seu favor em determinado número de candles, você fecha a posição. Isso evita travar capital em um trade que não está se desenvolvendo como esperado."},
+{id:"sl10",tipo:"Risco Operacional",nome:"Slippage — Pulo de Stop",resumo:"O preço pula o nível do stop por falta de liquidez e é executado em preço pior.",detalhe:"Slippage ocorre quando há vácuo de liquidez no book. O preço pula o nível do disparo e a ordem é preenchida no próximo preço disponível — gerando perda maior do que planejada. Acontece em aberturas com gap, Payroll e FOMC.",loc:"Slippage é quando o preço pula o nível do stop sem ser executado nele. O mercado passa direto e sua ordem é preenchida num preço pior. Acontece em momentos de baixa liquidez, como aberturas com gap ou divulgação de dados econômicos importantes."}];
+
+const M={emocoes:[{id:"m1",nome:"Ganância",resumo:"O desejo de lucro rápido que leva à superexposição, overtrading e metas irreais.",detalhe:"A ganância se manifesta quando o trader aumenta o lote além do planejado, ignora alvos parciais, estende a posição na esperança de ganhos irreais, ou opera sem setup claro. O antídoto é ter metas diárias definidas e parar quando atingi-las.",loc:"A ganância é o desejo de lucro rápido que leva o trader a aumentar o lote além do planejado, ignorar alvos e permanecer no mercado mais do que deveria. O antídoto é ter metas claras e parar quando atingi-las."},
+{id:"m2",nome:"Medo",resumo:"Medo de perder paralisa. FOMO leva a entradas impulsivas no fim de movimentos.",detalhe:"O medo tem dois extremos: (1) Medo de perder — hesitação na entrada ou realização prematura do lucro. (2) FOMO — entradas impulsivas no topo de movimentos esticados. Ambos destroem consistência. O antídoto é um plano de trade escrito antes da sessão.",loc:"O medo tem duas faces. O medo de perder paralisa o trader na entrada ou faz realizar o lucro cedo demais. O FOMO leva a entradas impulsivas no fim de um movimento. Ambos são destruidores. Ter um plano definido antes da sessão é o antídoto."},
+{id:"m3",nome:"Aversão à Perda",resumo:"A dor de perder é duas vezes maior que o prazer de ganhar. Isso deforma decisões.",detalhe:"A psicologia comportamental mostra que a dor de uma perda é aproximadamente o dobro do prazer de um ganho equivalente. Isso faz traders segurarem posições perdedoras esperando recuperação — transformando perdas pequenas em grandes.",loc:"A aversão à perda é um viés psicológico real: a dor de perder é quase o dobro do prazer de ganhar o mesmo valor. Isso faz o trader segurar posições perdedoras esperando recuperação. Aprender a aceitar o stop como parte natural do processo é o que separa traders consistentes dos impulsivos."}],
+armadilhas:[{id:"a1",nome:"Revenge Trading",resumo:"Operar impulsivamente para recuperar uma perda imediatamente. Efeito dominó de perdas.",detalhe:"Após um stop, o trader entra imediatamente sem novo setup, aumentando o lote para recuperar mais rápido. O resultado quase sempre é uma sequência de perdas. Regra: após um stop, pausa mínima de 5 minutos antes de qualquer nova entrada.",loc:"Revenge trading é operar com raiva para recuperar uma perda imediatamente. O trader entra sem setup e geralmente sofre mais perdas em sequência. Após um stop, a regra é simples: pare, respire, espere pelo menos cinco minutos antes de qualquer nova entrada."},
+{id:"a2",nome:"Mover o Stop Loss",resumo:"Alterar o stop para mais longe quando o preço se aproxima. O erro mais destrutivo.",detalhe:"Mover o stop quando o preço se aproxima transforma um risco controlado em exposição ilimitada. É o erro mais comum e mais destrutivo do day trade. O stop definido antes da entrada nunca é movido para aumentar o risco. Nunca. Sem exceção.",loc:"Mover o stop loss quando o preço se aproxima é um dos erros mais graves do trading. Você transforma uma perda controlada em uma perda potencialmente muito maior. O stop definido antes da entrada não se move para aumentar o risco. Nunca. Sem exceção."},
+{id:"a3",nome:"Viés de Confirmação",resumo:"Buscar só o que confirma a posição aberta, ignorando sinais claros de reversão.",detalhe:"O viés de confirmação faz o trader procurar apenas evidências que validem sua posição — ignorando sinais contrários. O mercado não se importa com sua análise ou sua posição. A disciplina é ver o gráfico como ele é, não como você quer que seja.",loc:"O viés de confirmação faz o trader buscar apenas o que valida sua posição, ignorando sinais contrários. O mercado não se importa com sua análise. A disciplina é ver o gráfico como ele é, não como você quer que seja."},
+{id:"a4",nome:"Overtrading",resumo:"Operar em excesso sem padrão claro, movido por adrenalina ou metas irreais.",detalhe:"Overtrading é operar mais do que o necessário — sem setup claro, pela adrenalina de estar no mercado ou pela pressão de metas impossíveis. Qualidade supera quantidade: 2 operações bem selecionadas por dia superam 20 operações aleatórias.",loc:"Overtrading é operar em excesso, sem setup claro. Muitas vezes por adrenalina ou pela pressão de atingir metas irreais. Qualidade sempre supera quantidade. Dois trades bem selecionados por dia geram mais resultado consistente do que vinte operações aleatórias."}],
+pilares:[{id:"p1",nome:"Aceitação do Risco",resumo:"Perder faz parte da estatística. O objetivo é a vantagem matemática no conjunto.",detalhe:"Nenhum sistema tem 100% de acerto. Um sistema com 50% de acerto e relação risco/retorno de 1:2 é matematicamente lucrativo. Aceitar que perdas fazem parte do processo — sem reação emocional a cada resultado — é o que separa profissionais de amadores.",loc:"Nenhum sistema tem cem por cento de acerto. Aceitar que perdas são parte natural do processo é fundamental. O que importa é a expectativa matemática positiva no conjunto de operações, não o resultado de cada trade individualmente."},
+{id:"p2",nome:"Pensamento Probabilístico",resumo:"Cada trade é um evento em uma amostra. 3 stops seguidos não invalidam um bom sistema.",detalhe:"O trader profissional pensa em termos de probabilidades ao longo de uma série de operações. Uma sequência de 3 stops seguidos não invalida um sistema — faz parte da variância natural de qualquer estratégia consistente.",loc:"O pensamento probabilístico trata cada operação como parte de uma amostra de cem trades. Três stops seguidos não invalidam um sistema — fazem parte da variância estatística. O que importa é o resultado do conjunto."},
+{id:"p3",nome:"Desconexão Financeira",resumo:"Durante o pregão, foque na execução do plano — não no saldo em tempo real.",detalhe:"A carga emocional aumenta quando o trader monitora o saldo financeiro em tempo real. Foque na qualidade da execução: seguiu as regras? Fez o stop? Entrou no setup correto? Contar pontos em vez de reais reduz o peso emocional.",loc:"Durante o pregão, foque na execução do plano, não no saldo. Seguiu as regras? Entrou no setup correto? Executou o stop? Contar pontos em vez de reais reduz a carga emocional e melhora a qualidade das decisões."},
+{id:"p4",nome:"Rotina e Preparação",resumo:"Sono, exercício e pausas estratégicas determinam a qualidade das decisões no pregão.",detalhe:"Sono adequado, exercício regular e pausas após dias de perda mantêm o sistema nervoso em condições de tomar decisões de qualidade. Operar privado de sono ou sob estresse emocional é uma das maiores causas de perdas evitáveis.",loc:"Hábitos fora da plataforma determinam a qualidade dentro dela. Sono adequado, exercício regular e pausas após dias de perda mantêm o sistema nervoso equilibrado. Operar cansado ou sob estresse é uma das maiores causas de perdas evitáveis."}]};
+
+const MUS=[{nome:"Gerenciamento de Risco",estilo:"Reggae eletrônico / Dub",tags:"electronic reggae, dub, synthesizer bass, digital drums, reggae rhythm, 75 bpm, atmospheric pads, lo-fi electronic, bass heavy, layered synths, conscious vibes",tema:"disciplina, proteção do capital, stop diário, position sizing, limites de perda"},
+{nome:"Tendência / Trend Following",estilo:"Synth Rock progressivo",tags:"progressive synth rock, electronic rock, powerful synthesizer leads, driving drums, 120 bpm, directional momentum, heavy synths, dynamic builds, energetic, relentless forward motion",tema:"médias móveis, identificar a direção, seguir o fluxo, não lutar contra a tendência"},
+{nome:"Pullback / Throwback",estilo:"Blues Rock eletrônico",tags:"electronic blues rock, synthesizer, vintage guitar tones with electronic production, 90 bpm, tension and release, groove, melodic blues lines, digital reverb, slow burn energy, soulful electronic",tema:"recuo dentro da tendência, paciência, aguardar o momento certo, entrada com melhor risco"},
+{nome:"Rompimento / Breakout",estilo:"Industrial Punk / Electronic Rock",tags:"industrial punk, electronic rock, distorted guitars, heavy electronic drums, synthesizer noise, aggressive, 140 bpm, wall of sound, breaking through, intense energy, raw power, hard hitting",tema:"rompimento de suporte e resistência, aceleração, força direcional, momentum"},
+{nome:"Pull Up / Pull Down",estilo:"Thrash com batida EDM",tags:"thrash metal meets EDM, electronic beats, speed metal guitars, bass drops, aggressive electronic, 180 bpm, intense, fast, relentless, adrenaline, hard hitting synth bass, full throttle",tema:"movimentos rápidos, decisão imediata, alta volatilidade, execução rápida"},
+{nome:"Reversão / Exaustão",estilo:"Nu-Jazz eletrônico",tags:"nu jazz electronic, jazz fusion with synthesizers, unexpected turns, complex harmonies, 100 bpm, sophisticated, atmospheric, moody, genre-blending, smooth yet surprising electronic layers",tema:"mudança de direção, exaustão do movimento, divergência, candlestick de reversão"},
+{nome:"Stop Loss",estilo:"Techno industrial",tags:"techno industrial, dark electronic, mechanical precision, four on the floor, 130 bpm, dark synthesizers, no guitar, relentless beat, cold and precise, hard techno, no emotion",tema:"proteção, disciplina absoluta, execução sem emoção, cortar perdas, stop físico"},
+{nome:"Tape Reading / Fluxo de Ordens",estilo:"Electro-Funk",tags:"electro funk, synthesizer bass, electronic drums, groove oriented, 108 bpm, funky electronic, slap bass synth, tight pocket, danceable, smooth electronic production, feel the rhythm",tema:"leitura de ordens, book de ofertas, times and trades, players institucionais, agressão"},
+{nome:"Mentalidade do Trader",estilo:"Synthwave épico",tags:"epic synthwave, electronic, powerful beat, high energy, 128 bpm, motivational, cinematic electronic, retro futuristic, triumphant synthesizers, driving rhythm, inspirational, no classical orchestra",tema:"disciplina mental, foco, controle emocional, consistência, pensamento probabilístico"}];
+
+const GS=[{p:"Tendência de Alta",r:"BUY",ok:"Correto! Tendência de alta clara — máximas e mínimas ascendentes. Comprar no pullback para a média é a entrada de maior probabilidade. Você leu o mercado com precisão.",err:"O gráfico mostrava tendência de alta definida — máximas e mínimas subindo. A operação correta era a compra no recuo. Em tendência de alta, não se luta contra o mercado."},
+{p:"Tendência de Baixa",r:"SELL",ok:"Perfeito! Tendência de baixa clara — máximas e mínimas descendentes. Vender no repique é a estratégia correta. Você não lutou contra o mercado.",err:"O gráfico mostrava tendência de baixa — máximas e mínimas descendo. A operação correta era a venda no repique. Em tendência de baixa, a pressão vendedora domina."},
+{p:"Pullback na Alta",r:"BUY",ok:"Excelente! Tendência de alta com recuo temporário — o throwback clássico. Comprar no fundo do recuo com melhor risco/retorno é a técnica correta.",err:"O mercado estava em tendência de alta e fez um recuo temporário — um throwback. A entrada correta era a compra no fundo desse recuo, aproveitando a retomada da alta."},
+{p:"Rompimento de Resistência",r:"BUY",ok:"Perfeito! Rompimento de resistência com força — sinal claro de continuação compradora. Comprar no rompimento ou aguardar o pullback de confirmação é a operação técnica correta.",err:"O preço rompeu uma resistência relevante com volume. Esse é um sinal de continuação compradora. A operação correta era a compra no rompimento."},
+{p:"Rompimento de Suporte",r:"SELL",ok:"Correto! Suporte rompido com pressão vendedora. O que antes era piso agora vira teto. Vender abaixo do suporte rompido é a operação clássica.",err:"O suporte foi rompido com força. O piso virou teto. A operação correta era a venda abaixo do suporte rompido."},
+{p:"Martelo em Suporte",r:"BUY",ok:"Excelente leitura! Martelo formado exatamente em suporte — pavio longo abaixo mostra rejeição. Compradores assumiram o controle. Um dos padrões de reversão mais confiáveis.",err:"O padrão mostrava um martelo — pavio longo abaixo, corpo pequeno no topo — em zona de suporte. Sinal clássico de reversão de baixa para alta. A operação correta era a compra."},
+{p:"Estrela Cadente",r:"SELL",ok:"Correto! Estrela cadente em resistência — pavio longo acima, rejeição de preços maiores. Vendedores assumiram o controle. Operação de venda estava alinhada com o padrão.",err:"Estrela cadente em resistência: pavio longo acima, corpo pequeno abaixo. Compradores tentaram e falharam. A operação correta era a venda com o padrão de reversão."},
+{p:"Repique na Baixa",r:"SELL",ok:"Muito bem! Em tendência de baixa, o repique é oportunidade de venda — não de compra. Você não se deixou enganar pela alta temporária.",err:"Em tendência de baixa, altas temporárias são oportunidades de venda. O mercado fazia um repique dentro de uma queda maior. A operação correta era a venda no topo do repique."}];
+
+let gScore={a:0,e:0},curScen=null,visCandles=[],futCandles=[],gAnswered=false;
+let mRec=null,recChks=[],recSecs=0,recTmr=null,recStream=null,db=null;
+let curAudUrl=null;
+const aud=document.getElementById("main-audio");
+
+function saveKey(){const v=document.getElementById("api-input").value.trim();if(!v)return;localStorage.setItem("sp_dt_k",v);document.getElementById("api-input").value="";updKey();}
+function getKey(){return localStorage.getItem("sp_dt_k")||"";}
+function updKey(){const k=getKey(),el=document.getElementById("api-st");el.textContent=k?"✓ Ativa":"Não configurada";el.className=k?"api-ok":"";}
+
+function pcmToWav(b64){const bin=atob(b64),len=bin.length,bytes=new Uint8Array(len);for(let i=0;i<len;i++)bytes[i]=bin.charCodeAt(i);const buf=new ArrayBuffer(44+len),v=new DataView(buf),u=new Uint8Array(buf),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};ws(0,"RIFF");v.setUint32(4,36+len,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len,true);u.set(bytes,44);return new Blob([buf],{type:"audio/wav"});}
+
+async function playNar(txt){const k=getKey();if(!k){fbTTS(txt);return;}const fab=document.getElementById("btn-fab");fab.classList.add("loading");fab.textContent="⏳";try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key="+k,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});if(!r.ok)throw new Error("TTS "+r.status);const d=await r.json();const pt=d?.candidates?.[0]?.content?.parts?.[0]?.inlineData;if(!pt)throw new Error("no audio");if(curAudUrl)URL.revokeObjectURL(curAudUrl);const blob=pcmToWav(pt.data);curAudUrl=URL.createObjectURL(blob);aud.src=curAudUrl;aud.play();document.getElementById("audio-bar").classList.add("on");}catch(e){fbTTS(txt);}finally{fab.classList.remove("loading");fab.textContent=aud.paused?"▶":"⏸";}}
+function fbTTS(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=0.92;speechSynthesis.speak(u);}
+function seekAud(e){if(!aud.duration)return;aud.currentTime=(e.offsetX/e.currentTarget.offsetWidth)*aud.duration;}
+function fabAction(){if(!aud.paused){aud.pause();document.getElementById("btn-fab").textContent="▶";return;}if(aud.src){aud.play();document.getElementById("btn-fab").textContent="⏸";return;}if(F.length)playNar(F[0].loc);}
+
+aud.addEventListener("timeupdate",()=>{if(aud.duration){document.getElementById("prog-bar").style.width=(aud.currentTime/aud.duration*100).toFixed(1)+"%";const m=Math.floor(aud.currentTime/60),s=Math.floor(aud.currentTime%60).toString().padStart(2,"0");document.getElementById("aud-time").textContent=m+":"+s;}});
+aud.addEventListener("play",()=>document.getElementById("btn-fab").textContent="⏸");
+aud.addEventListener("pause",()=>document.getElementById("btn-fab").textContent="▶");
+aud.addEventListener("ended",()=>document.getElementById("btn-fab").textContent="▶");
+
+function showTab(t,btn){document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));document.querySelectorAll(".nav-tab").forEach(b=>b.classList.remove("active"));document.getElementById("tab-"+t).classList.add("active");btn.classList.add("active");if(t==="game"){rsCanvas();if(curScen)rdrawChart(false);}}
+
+function togDet(id,btn){const el=document.getElementById("d-"+id);el.classList.toggle("open");btn.textContent=el.classList.contains("open")?"− Menos":"+ Saiba mais";}
+
+function mkCard(item,borderClass){return `<div class="card ${borderClass}"><span class="ctag">${item.tipo||""}</span><div class="ctit">${item.nome||item.titulo}</div><div class="cbody">${item.resumo||item.corpo}</div><div class="cdet" id="d-${item.id}">${item.detalhe}</div><button class="ctog" onclick="togDet('${item.id}',this)">+ Saiba mais</button><button class="btn-nar" onclick="playNar(${JSON.stringify(item.loc)})">▶ Ouvir lição</button></div>`;}
+
+function rFund(){document.getElementById("fund-ct").innerHTML=F.map(f=>mkCard({...f,tipo:"Fundamento",nome:f.titulo,resumo:f.corpo},"card-a")).join("");}
+
+function rEst(flt){const cats=flt?E.filter(c=>c.id===flt):E;document.getElementById("est-ct").innerHTML=cats.map(cat=>`<div class="sec-sep">${cat.cat} — ${cat.desc}</div>${cat.itens.map(e=>mkCard({...e,tipo:cat.cat},"card-g")).join("")}`).join("");document.querySelectorAll("#est-flt .fbtn").forEach(b=>b.classList.remove("active"));const active=flt?document.querySelector("#est-flt .fbtn[data-id='"+flt+"']"):document.querySelector("#est-flt .fbtn[data-id='all']");if(active)active.classList.add("active");}
+
+function rSL(){document.getElementById("sl-ct").innerHTML=SL.map(s=>mkCard(s,s.tipo==="Proteção Dinâmica"?"card-a":"card-g")).join("");}
+
+function rMent(){const {emocoes,armadilhas,pilares}=M;let h=`<div class="sec-sep">As Três Emoções Primárias</div>${emocoes.map(m=>mkCard(m,"card-a")).join("")}`;h+=`<div class="sec-sep">Armadilhas Comportamentais</div>${armadilhas.map(a=>mkCard(a,"card-g")).join("")}`;h+=`<div class="sec-sep">Pilares da Mentalidade Profissional</div>${pilares.map(p=>mkCard(p,"card-a")).join("")}`;document.getElementById("ment-ct").innerHTML=h;}
+
+function rFlt(){document.getElementById("est-flt").innerHTML=`<button class="fbtn active" data-id="all" onclick="rEst(null)">Todas</button>${E.map(c=>`<button class="fbtn" data-id="${c.id}" onclick="rEst('${c.id}')">${c.cat}</button>`).join("")}`;}
+
+function rMusSel(){const s=document.getElementById("mus-sel");s.innerHTML=MUS.map((t,i)=>`<option value="${i}">${t.nome}</option>`).join("");updStyle();}
+function updStyle(){const i=document.getElementById("mus-sel").selectedIndex;document.getElementById("mus-style").textContent=MUS[i].estilo;}
+
+function genCandles(sc){let p=127000+Math.random()*6000;const vis=[],fut=[];const d=sc.r==="BUY"?0.55:-0.55;if(sc.p.includes("Martelo")){for(let i=0;i<12;i++){const mv=(Math.random()-.5-.35)*80;const o=p,c=p+mv,h=Math.max(o,c)+Math.random()*20,l=Math.min(o,c)-Math.random()*30;vis.push({o,h,l,c});p=c;}vis.push({o:p,h:p+30,l:p-90,c:p+25});p+=25;for(let i=0;i<3;i++){const mv=(Math.random()-.5+.5)*60;const o=p,c=p+mv,h=Math.max(o,c)+20,l=Math.min(o,c)-20;vis.push({o,h,l,c});p=c;}}else if(sc.p.includes("Estrela")){for(let i=0;i<12;i++){const mv=(Math.random()-.5+.35)*80;const o=p,c=p+mv,h=Math.max(o,c)+Math.random()*20,l=Math.min(o,c)-Math.random()*30;vis.push({o,h,l,c});p=c;}vis.push({o:p,h:p+90,l:p-25,c:p-28});p-=28;for(let i=0;i<3;i++){const mv=(Math.random()-.5-.5)*60;const o=p,c=p+mv,h=Math.max(o,c)+20,l=Math.min(o,c)-20;vis.push({o,h,l,c});p=c;}}else if(sc.p.includes("Pullback")||sc.p.includes("Repique")){for(let i=0;i<12;i++){const mv=(Math.random()-.5+d)*80;const o=p,c=p+mv,h=Math.max(o,c)+30,l=Math.min(o,c)-30;vis.push({o,h,l,c});p=c;}for(let i=0;i<4;i++){const mv=(Math.random()-.5-d*.7)*55;const o=p,c=p+mv,h=Math.max(o,c)+20,l=Math.min(o,c)-20;vis.push({o,h,l,c});p=c;}}else{for(let i=0;i<16;i++){const mv=(Math.random()-.5+d)*80;const o=p,c=p+mv,h=Math.max(o,c)+35,l=Math.min(o,c)-35;vis.push({o,h,l,c});p=c;}}for(let i=0;i<6;i++){const mv=(Math.random()-.5+d*1.2)*100;const o=p,c=p+mv,h=Math.max(o,c)+35,l=Math.min(o,c)-35;fut.push({o,h,l,c});p=c;}return{vis,fut};}
+
+function rsCanvas(){const cv=document.getElementById("game-cv"),w=Math.min(cv.parentElement.clientWidth,680);cv.width=w;cv.height=260;}
+
+function rdrawChart(showFut){const cv=document.getElementById("game-cv"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.fillStyle="#0A0C10";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#1A1F28";ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,H*i/5);ctx.lineTo(W,H*i/5);ctx.stroke();}const all=showFut?[...visCandles,...futCandles]:visCandles;const prices=all.flatMap(c=>[c.h,c.l]);const minP=Math.min(...prices)-60,maxP=Math.max(...prices)+60,range=maxP-minP;const tot=visCandles.length+(showFut?futCandles.length:0);const pad=24,avW=W-pad*2,cW=Math.min(14,avW/(tot+2)),gap=cW*.4;const px=p=>H-((p-minP)/range)*(H-24)-12,cx=i=>pad+i*(cW+gap)+cW/2;visCandles.forEach((c,i)=>{const x=cx(i),up=c.c>=c.o,col=up?"#2DD4BF":"#F87171";ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,px(c.h));ctx.lineTo(x,px(c.l));ctx.stroke();ctx.fillStyle=col;const y1=px(Math.max(c.o,c.c)),y2=px(Math.min(c.o,c.c));ctx.fillRect(x-cW/2,y1,cW,Math.max(y2-y1,2));});const sx=cx(visCandles.length)-gap;ctx.strokeStyle="#D4A83A";ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,H);ctx.stroke();ctx.setLineDash([]);if(!showFut){ctx.fillStyle="rgba(212,168,58,.07)";ctx.fillRect(sx,0,W-sx,H);ctx.fillStyle="#D4A83A";ctx.font="bold 36px sans-serif";ctx.textAlign="center";ctx.fillText("?",sx+(W-sx)/2,H/2+14);}else{futCandles.forEach((c,i)=>{const x=cx(visCandles.length+i),up=c.c>=c.o,col=up?"#2DD4BF":"#F87171";ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,px(c.h));ctx.lineTo(x,px(c.l));ctx.stroke();ctx.fillStyle=col;const y1=px(Math.max(c.o,c.c)),y2=px(Math.min(c.o,c.c));ctx.fillRect(x-cW/2,y1,cW,Math.max(y2-y1,2));});}}
+
+function nextScenario(){gAnswered=false;const idx=Math.floor(Math.random()*GS.length);curScen=GS[idx];const{vis,fut}=genCandles(curScen);visCandles=vis;futCandles=fut;rsCanvas();rdrawChart(false);document.getElementById("g-pat").textContent=curScen.p;document.getElementById("g-q").textContent="Analise o gráfico. Qual é sua decisão?";document.getElementById("g-btns").style.display="flex";document.getElementById("g-result").style.display="none";document.getElementById("g-result").className="g-result";document.getElementById("btn-next").style.display="none";}
+
+function decide(dec){if(gAnswered)return;gAnswered=true;const ok=dec===curScen.r;if(ok)gScore.a++;else gScore.e++;document.getElementById("sc-a").textContent=gScore.a;document.getElementById("sc-e").textContent=gScore.e;document.getElementById("sc-t").textContent=gScore.a+gScore.e;rdrawChart(true);const res=document.getElementById("g-result");res.style.display="block";res.className="g-result "+(ok?"gain":"loss");document.getElementById("g-rl").textContent=ok?"✓ Acertou!":"✗ Errou";const txt=ok?curScen.ok:curScen.err;document.getElementById("g-rt").textContent=txt;document.getElementById("g-btns").style.display="none";document.getElementById("btn-next").style.display="inline-block";playSound(ok?"gain":"loss");if(getKey())playNar(txt);}
+
+function playSound(t){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),osc=ac.createOscillator(),g=ac.createGain();osc.connect(g);g.connect(ac.destination);if(t==="gain"){osc.type="sine";osc.frequency.setValueAtTime(523,ac.currentTime);osc.frequency.setValueAtTime(659,ac.currentTime+.12);osc.frequency.setValueAtTime(784,ac.currentTime+.24);g.gain.setValueAtTime(.4,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);}else{osc.type="sawtooth";osc.frequency.setValueAtTime(349,ac.currentTime);osc.frequency.setValueAtTime(277,ac.currentTime+.15);osc.frequency.setValueAtTime(220,ac.currentTime+.3);g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.9);}osc.start(ac.currentTime);osc.stop(ac.currentTime+1);}catch(e){}}
+
+function initDB(){const r=indexedDB.open("SPDT_Diario",1);r.onupgradeneeded=e=>{const db2=e.target.result;if(!db2.objectStoreNames.contains("grav"))db2.createObjectStore("grav",{keyPath:"id",autoIncrement:true});};r.onsuccess=e=>{db=e.target.result;loadGrav();};}
+async function toggleRec(){if(mRec&&mRec.state==="recording"){mRec.stop();recStream.getTracks().forEach(t=>t.stop());clearInterval(recTmr);document.getElementById("rec-dot").classList.remove("on");document.getElementById("rec-stxt").textContent="Salvando...";document.getElementById("btn-rec").classList.remove("on");document.getElementById("rec-ic").textContent="🎙";}else{try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});recChks=[];mRec=new MediaRecorder(recStream);mRec.ondataavailable=e=>{if(e.data.size>0)recChks.push(e.data);};mRec.onstop=()=>{const blob=new Blob(recChks,{type:"audio/webm"});saveGrav(blob,recSecs);};mRec.start();recSecs=0;document.getElementById("rec-dot").classList.add("on");document.getElementById("rec-stxt").textContent="Gravando...";document.getElementById("btn-rec").classList.add("on");document.getElementById("rec-ic").textContent="⏹";recTmr=setInterval(()=>{recSecs++;const m=Math.floor(recSecs/60),s=(recSecs%60).toString().padStart(2,"0");document.getElementById("rec-timer").textContent=m+":"+s;},1000);}catch(e){alert("Permissão de microfone necessária.");}}}
+
+function saveGrav(blob,dur){if(!db)return;const tx=db.transaction("grav","readwrite"),st=tx.objectStore("grav");const m=Math.floor(dur/60),s=(dur%60).toString().padStart(2,"0");st.add({data:new Date().toLocaleString("pt-BR"),dur:m+":"+s,blob});tx.oncomplete=()=>{document.getElementById("rec-stxt").textContent="Pronto para gravar";document.getElementById("rec-timer").textContent="0:00";loadGrav();};}
+function loadGrav(){if(!db)return;const tx=db.transaction("grav","readonly"),st=tx.objectStore("grav"),req=st.getAll();req.onsuccess=()=>{const list=req.result.reverse(),el=document.getElementById("grav-list");if(!list.length){el.innerHTML=`<div class="empty-st">Nenhuma gravação ainda.<br>Pressione o microfone para começar.</div>`;return;}el.innerHTML=list.map(g=>`<div class="grav-item"><div class="grav-info"><div class="grav-data">${g.data}</div><div class="grav-dur">Duração: ${g.dur}</div></div><div class="grav-btns"><button class="grav-btn" onclick="playGrav(${g.id})">▶ Ouvir</button><button class="grav-btn" onclick="dlGrav(${g.id},'${g.data}')">↓ Baixar</button><button class="grav-btn del" onclick="delGrav(${g.id})">✕</button></div></div>`).join("");};}
+function playGrav(id){if(!db)return;const tx=db.transaction("grav","readonly"),req=tx.objectStore("grav").get(id);req.onsuccess=()=>{const url=URL.createObjectURL(req.result.blob);aud.src=url;aud.play();document.getElementById("audio-bar").classList.add("on");};}
+function dlGrav(id,data){if(!db)return;const tx=db.transaction("grav","readonly"),req=tx.objectStore("grav").get(id);req.onsuccess=()=>{const url=URL.createObjectURL(req.result.blob),a=document.createElement("a");a.href=url;a.download="diario-trade-"+data.replace(/[/:, ]/g,"-")+".webm";a.click();};}
+function delGrav(id){if(!db)return;const tx=db.transaction("grav","readwrite");tx.objectStore("grav").delete(id);tx.oncomplete=()=>loadGrav();}
+
+async function gerarMusica(){const k=getKey();if(!k){alert("Configure sua chave API Gemini primeiro.");return;}const i=document.getElementById("mus-sel").selectedIndex,t=MUS[i];document.getElementById("load-mus").style.display="block";document.getElementById("mus-out").innerHTML="";document.getElementById("btn-gen").disabled=true;const prompt=`Você é um compositor especializado em música educacional para traders do mercado financeiro brasileiro.\n\nTÓPICO: ${t.nome}\nESTILO MUSICAL TRAVADO: ${t.estilo}\nCONCEITOS: ${t.tema}\n\nGere exatamente 3 blocos para o Suno AI. Use EXATAMENTE este formato:\n\n===BLOCO1===\n[BIOS do Smart Player Day Trade Estúdio Plá + letra completa em português educacional sobre ${t.nome} + rodapé Copyright 2026 Kaue Ferreira Moraes]\nEstrutura da letra: Intro / Verso 1 / Refrão / Verso 2 / Refrão / Bridge / Refrão Final\nA letra deve ensinar os conceitos de ${t.tema} de forma musical e motivacional.\nMÁXIMO 4700 caracteres.\n\n===BLOCO2===\n[Tags de produção em inglês separadas por vírgula]\nBase: ${t.tags}\nMÁXIMO 900 caracteres.\n\n===BLOCO3===\n[Título criativo em português relacionado a ${t.nome} — máximo 60 caracteres]\n\nResponda APENAS com os 3 blocos. Sem explicações.`;try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+k,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.92,maxOutputTokens:2048}})});if(!r.ok)throw new Error("Gemini "+r.status);const d=await r.json();const raw=d?.candidates?.[0]?.content?.parts?.[0]?.text||"";renderBlocos(raw);}catch(e){document.getElementById("mus-out").innerHTML=`<div style="background:rgba(176,48,48,.12);border:1px solid #B03030;border-radius:8px;padding:14px;color:#E07070;font-size:12px;">Erro: ${e.message}. Verifique sua chave API.</div>`;}finally{document.getElementById("load-mus").style.display="none";document.getElementById("btn-gen").disabled=false;}}
+
+function renderBlocos(raw){const b1m=raw.match(/===BLOCO1===([\s\S]*?)===BLOCO2===/),b2m=raw.match(/===BLOCO2===([\s\S]*?)===BLOCO3===/),b3m=raw.match(/===BLOCO3===([\s\S]*?)$/);const b1=b1m?b1m[1].trim():raw,b2=b2m?b2m[1].trim():"",b3=b3m?b3m[1].trim():"";const c1=b1.length,c2=b2.length,k1=c1>4700?"warn-c":"ok-c",k2=c2>900?"warn-c":"ok-c";document.getElementById("mus-out").innerHTML=`<div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 1 — BIOS + Letra + Rodapé</span><div style="display:flex;align-items:center;gap:8px"><span class="char-c ${k1}">${c1}/4700</span><button class="copy-btn" onclick="copBloco(this,'mb1')">Copiar</button></div></div><div class="out-content" id="mb1">${esc(b1)}</div></div><div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 2 — Style Tags de Produção</span><div style="display:flex;align-items:center;gap:8px"><span class="char-c ${k2}">${c2}/900</span><button class="copy-btn" onclick="copBloco(this,'mb2')">Copiar</button></div></div><div class="out-content" id="mb2">${esc(b2)}</div></div><div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 3 — Título</span><button class="copy-btn" onclick="copBloco(this,'mb3')">Copiar</button></div><div class="out-content" id="mb3">${esc(b3)}</div></div>`;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function copBloco(btn,id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{btn.textContent="Copiado!";btn.classList.add("cp");setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("cp");},2000);});}
+function copDNA(btn){const obj={FUNDAMENTOS:F,ESTRATEGIAS:E,STOPLOSS:SL,MENTALIDADE:M,MUSICA:MUS};navigator.clipboard.writeText(JSON.stringify(obj,null,2)).then(()=>{btn.textContent="Copiado!";btn.classList.add("cp");setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("cp");},2000);});}
+
+document.addEventListener("DOMContentLoaded",()=>{updKey();rFund();rFlt();rEst(null);rSL();rMent();rMusSel();rsCanvas();nextScenario();initDB();document.getElementById("dna-d").textContent=JSON.stringify({F,E,SL,M,MUS},null,2);document.getElementById("api-input").addEventListener("keydown",e=>{if(e.key==="Enter")saveKey();});window.addEventListener("resize",()=>{rsCanvas();if(curScen)rdrawChart(gAnswered);});});
+</script>
+</body>
+</html>

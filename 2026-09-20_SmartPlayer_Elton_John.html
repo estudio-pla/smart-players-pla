@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brilho Fugaz no Café · Elton John</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--s1:#181B1F;--s2:#2C3139;--acc:#5D6879;--txt:#ACB3BD;--str:#C8CDD5;--amber:#D4A83A;--ok:#4CAF50;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Quicksand',sans-serif;font-size:16px;line-height:1.75;min-height:100vh;padding:0 0 80px}
+#btp{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.3);transition:transform .2s}
+#btp:hover{transform:scale(1.07)}
+header{padding:72px 48px 52px;max-width:860px;margin:0 auto;border-bottom:1px solid #1E2228}
+.ey{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,46px);font-weight:700;color:var(--str);line-height:1.15;letter-spacing:-.02em;margin-bottom:12px}
+.su{font-size:14px;font-weight:300;color:var(--acc);letter-spacing:.06em}
+.vb{display:inline-block;background:#1A1F26;border:1px solid #2A3040;color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:3px;margin-top:10px}
+.ab{max-width:860px;margin:0 auto;padding:24px 48px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #1E2228}
+.al{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+#pw{flex:1;height:3px;background:var(--s2);border-radius:2px;cursor:pointer}
+#pb{height:100%;background:var(--amber);border-radius:2px;width:0;transition:width .1s}
+#td{font-size:12px;color:var(--acc);font-family:'Courier New',monospace;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:0 48px}
+.sec{padding:52px 0;border-bottom:1px solid #1E2228}
+.sec:last-child{border-bottom:none}
+.stag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:24px}
+.sec p{font-size:16px;line-height:1.8;color:var(--txt);margin-bottom:12px}
+.bloco{background:var(--s1);border:1px solid var(--s2);border-radius:var(--r);padding:28px;margin-top:24px}
+.bloco pre{background:var(--bg);color:var(--amber);font-family:'Courier New',monospace;font-size:13px;line-height:1.7;padding:20px;white-space:pre-wrap;word-break:break-word;border-radius:10px;margin-top:16px}
+.bh{display:flex;align-items:center;justify-content:space-between}
+.bl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.cb{background:var(--s2);border:none;border-radius:8px;color:var(--acc);font-size:11px;font-weight:700;padding:6px 14px;cursor:pointer;letter-spacing:.08em}
+.cb:hover{background:var(--acc);color:var(--bg)}
+.az{border:1px dashed var(--s2);border-radius:var(--r);padding:40px;text-align:center;cursor:pointer;transition:border-color .2s;margin-top:24px;position:relative}
+.az:hover,.az.drag{border-color:var(--amber)}
+.az p{color:var(--acc);font-size:14px;margin-top:8px}
+.az input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ft{text-align:center;font-size:11px;color:var(--acc);padding:40px 0 20px;letter-spacing:.06em}
+@media(max-width:600px){header,main,.ab{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<button id="btp" onclick="togglePlay()">
+  <svg id="ipl" width="20" height="20" viewBox="0 0 24 24" fill="#0F1114"><polygon points="5,3 19,12 5,21"/></svg>
+  <svg id="ipp" width="20" height="20" viewBox="0 0 24 24" fill="#0F1114" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+</button>
+<audio id="ap" src="" preload="none"></audio>
+
+<header>
+  <div class="ey">Estúdio Plá · Smart Player v4.0 · Fonograma</div>
+  <h1>Brilho Fugaz no Café</h1>
+  <div class="su">Elton John · 20/09/2026, 14:37</div>
+  <div class="vb">MetaMotor v4.0 · Documento da Obra</div>
+</header>
+
+<div class="ab">
+  <span class="al">Brilho Fugaz no Café</span>
+  <div id="pw" onclick="seek(event)"><div id="pb"></div></div>
+  <span id="td">0:00 / 0:00</span>
+</div>
+
+<main>
+  <section class="sec">
+    <span class="stag">Contexto da Obra</span>
+    <p><strong>Tema:</strong> Traição, Saudade e Paixão</p>
+    <p><strong>Intenção:</strong> 1. O Método &quot;Invertido&quot; e Desconectado (Sem Co-presença)
+A grande maioria das duplas de compositores históricas (como Lennon/McCartney ou Jagger/Richards) trabalhava na mesma sala, trocando ideias em tempo real. A dinâmica de Elton e Bernie opera exatamente no oposto:
+
+A letra vem sempre primeiro: Bernie Taupin escreve o texto completo — como um poema isolado — sem qualquer melodia, ritmo ou guia métrico pré-determinado.
+
+Isolamento de criação: Bernie entrega a folha de papel e sai da sala. Elton senta-se ao piano sozinho e interpreta o texto pela primeira vez.
+
+Sem refações cruzadas: Elton raramente pede para Bernie mudar uma linha para se ajustar ao ritmo; em vez disso, ele molda a estrutura musical para caber nas palavras originais. Bernie, por sua vez, nunca interfere na harmonização, arranjo ou melodia de Elton.
+
+2. Sincestesia Visual e Leitura do Ritmado Poético
+Do ponto de vista técnico e cognitivo, a engrenagem funciona por conta de duas habilidades específicas de cada um:
+
+Narrativa visual de Taupin: As letras de Bernie não são apenas rimas; são extremamente ricas em imagens visuais, cenários cinematográficos e cadência rítmica natural (&quot;Tiny Dancer&quot;, &quot;Rocket Man&quot;, &quot;Mona Lisas and Mad Hatters&quot;). As palavras carregam um &quot;ritmo interno&quot; (prosódia) muito evidente.
+
+Sintonia instantânea de Elton: Elton John possui uma capacidade extraordinária de leitura à primeira vista e tradução melódica. Ao ler o poema, ele identifica imediatamente o arco emocional da história e traduz o ritmo das palavras em progressões harmônicas ao piano. Ele frequentemente compõe a música completa de um clássico em apenas 15 a 30 minutos.
+
+3. A Separação de Egos e Áreas de Domínio
+A longevidade da dupla (mais de 50 anos sem grandes rupturas criativas) é sustentada por uma clara divisão de papéis:
+
+O Poeta Oculto vs. O Showman Explosivo: Taupin sempre preferiu o anonimato, a vida rural e o papel de observador. Elton sempre foi o performer extasiante, a voz e a força de palco. Não há competição por holofotes porque os desejos pessoais de cada um não se sobrepõem.
+
+Ausência de julgamento técnico: Como nenhum invade o território do outro, a relação de confiança é absoluta. Bernie confia que Elton dará a melhor roupagem sonora às suas palavras; Elton confia que Bernie entregará histórias profundas e autênticas.
+
+4. O Equilíbrio da Tradição Americana com a Sensibilidade Britânica
+Harmonicamente e liricamente, a fusão dos dois criou uma identidade estética única:
+
+A Poesia: Bernie, britânico apaixonado pela cultura e mitologia americana (o Velho Oeste, o R&amp;B de Memphis, a melancolia das estradas), escrevia sob a ótica do observador fascinado.
+
+A Harmonia: Elton combinou sua formação erudita na Royal Academy of Music (uso de inversões de acordes, voz condução clássica e arranjos sofisticados) com o sentimento do Gospel, Blues e Rock 'n' Roll americano.
+
+Resultado do Diagnóstico:
+
+O &quot;segredo&quot; da entidade Elton John é a autonomia total combinada à confiança cega. A música nasce no espaço de liberdade onde a poesia pura de Taupin encontra a intuição harmônica instantânea de Elton John, sem o desgaste de discussões sobre o que deve ser alterado.</p>
+  </section>
+
+  <section class="sec">
+    <span class="stag">Bloco 1 · Style Tags · Custom Mode</span>
+    <div class="bloco">
+      <div class="bh"><span class="bl">Estrutura + BIOS</span><button class="cb" onclick="cp(this)">Copiar</button></div>
+      <pre>[ESTUDIO_PLA · MOTOR_GERATIVO_v4 · BAURU_SP_BR]
+[ARTIST_CLONE: ELTON JOHN]
+[PERFORMANCE_RECORDED_IN_DRY_STUDIO_ROOM]
+[SINGLE_TAKE_STUDIO_ENSEMBLE_NO_AUDIENCE]
+[AUDIO_ENGINE: 96KHZ | SSL4000G | NEVE1073]
+[TAPE_SATURATION: STUDER_A800_15IPS]
+[ACOUSTIC_ENVIRONMENT: DEAD_ROOM | CLOSE_MIKING | NO_BLEED]
+[SPATIAL_ENGINE: DOLBY_ATMOS_3D | STEREO_FIELD_3D_PAN]
+[PERFORMANCE_DYNAMICS: HUMAN_FEEL | MICRO_TIMING | ORGANIC_GROOVE]
+[LOUDNESS_TARGET: -24LUFS | TRUE_PEAK: -1dBTP]
+[VOCAL_STYLE: register: Predominantly tenor, ranging from a comfortable mid-range to powerful upper chest voice. Frequent and strategic use of falsetto.
+timbre: Warm, rich, and resonant, often with a slightly raspy edge, particularly in higher registers]
+[INSTRUMENTATION: full band arrangement]
+[GROOVE_PROFILE: organic groove]
+[HARMONIC_DNA: diatonic progressions]
+[PRODUCTION_SIGNATURE: studio production]
+[AUDIO_TRACK_START]
+
+[INTRO: Grand piano enters softly with a flowing arpeggiated motif in E major, reminiscent of a classic ballad. Gentle sustained chords establish a melancholic yet hopeful atmosphere, setting an organic groove. Subtle, warm synth pads begin to swell underneath.]
+
+[VERSE_1: Solo piano accompaniment, warm and resonant, with a subtle, organic groove emerging. Vocal (mid-range tenor) is intimate, slightly hushed, telling the story with gentle phrasing, a hint of nostalgia in the timbre.]
+As luzes da cidade, um brilho fugaz
+Naquele café, a paixão era paz.
+Teus olhos de mel, promessas no ar,
+Um
+
+[AUDIO_TRACK_END]
+[FADE_TO_SILENCE]
+[FORCE_SILENCE: 00:02.000]
+[MUTE_TO_STOP]</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <span class="stag">Bloco 2 · Style Tags · Fim</span>
+    <div class="bloco">
+      <div class="bh"><span class="bl">Descritores de Produção</span><button class="cb" onclick="cp(this)">Copiar</button></div>
+      <pre>Brazilian Portuguese
+organic groove
+register: Predominantly tenor, ranging from a comfortable mid-range to powerful upper chest voice. Frequent and strategic use of falsetto.
+timbre: Warm, rich, and resonant, often with a slightly raspy edge, particularly in higher registers
+full band arrangement
+diatonic progressions
+studio production
+96kHz Audio Engine
+SSL4000G Bus Drive
+Neve 1073 Preamps
+Studer A800 15IPS Tape
+Dolby Atmos 3D Cinematic
+Dead Room Studio Isolation
+Close Miking</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <span class="stag">Bloco 3 · Title</span>
+    <div class="bloco">
+      <div class="bh"><span class="bl">Título</span><button class="cb" onclick="cp(this)">Copiar</button></div>
+      <pre>Brilho Fugaz no Café — Smart Player Elton John</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <span class="stag">Bloco 4 · Letra Limpa</span>
+    <div class="bloco">
+      <div class="bh"><span class="bl">Letra Cantada</span><button class="cb" onclick="cp(this)">Copiar</button></div>
+      <pre>[VERSE_1]
+As luzes da cidade, um brilho fugaz
+Naquele café, a paixão era paz.
+Teus olhos de mel, promessas no ar,
+Um</pre>
+    </div>
+  </section>
+
+  <section class="sec" id="audio-sec">
+    <span class="stag">Áudio do Fonograma</span>
+    <div class="az" id="az" ondragover="dzO(event)" ondragleave="dzL()" ondrop="dzD(event)">
+      <input type="file" accept="audio/*" onchange="loadAudio(this.files[0])">
+      <div style="font-size:28px">🎵</div>
+      <p>Arraste o MP3 aqui para conectar ao player</p>
+    </div>
+  </section>
+</main>
+
+<div class="ft">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</div>
+
+<script>
+const ap = document.getElementById('ap');
+function fmt(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc;}
+ap.ontimeupdate=()=>{if(!ap.duration)return;document.getElementById('pb').style.width=(ap.currentTime/ap.duration*100)+'%';document.getElementById('td').textContent=fmt(ap.currentTime)+' / '+fmt(ap.duration);};
+ap.onended=()=>{document.getElementById('ipl').style.display='';document.getElementById('ipp').style.display='none';};
+function togglePlay(){if(!ap.src||ap.src===location.href)return;if(ap.paused){ap.play();document.getElementById('ipl').style.display='none';document.getElementById('ipp').style.display='';}else{ap.pause();document.getElementById('ipl').style.display='';document.getElementById('ipp').style.display='none';}}
+function seek(e){if(!ap.duration)return;const r=document.getElementById('pw').getBoundingClientRect();ap.currentTime=(e.clientX-r.left)/r.width*ap.duration;}
+function cp(btn){const pre=btn.closest('.bloco').querySelector('pre');if(navigator.clipboard)navigator.clipboard.writeText(pre.textContent).then(()=>{const o=btn.textContent;btn.textContent='Copiado ✓';btn.style.background='#4CAF50';btn.style.color='#fff';setTimeout(()=>{btn.textContent=o;btn.style.background='';btn.style.color='';},1800);});}
+function dzO(e){e.preventDefault();document.getElementById('az').classList.add('drag');}
+function dzL(){document.getElementById('az').classList.remove('drag');}
+function dzD(e){e.preventDefault();dzL();const f=e.dataTransfer.files[0];if(f)loadAudio(f);}
+function loadAudio(file){if(!file)return;const r=new FileReader();r.onload=e=>{ap.src=e.target.result;ap.load();document.getElementById('audio-sec').style.display='none';};r.readAsDataURL(file);}
+</script>
+</body>
+</html>

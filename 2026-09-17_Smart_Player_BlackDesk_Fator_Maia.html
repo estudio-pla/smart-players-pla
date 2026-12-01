@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-09-17_Smart_Player_BlackDesk_Fator_Maia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230F1114'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23D4A83A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23D4A83A'/%3E%3Cline x1='16' y1='4' x2='16' y2='8' stroke='%23D4A83A' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='16' y1='24' x2='16' y2='28' stroke='%23D4A83A' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='4' y1='16' x2='8' y2='16' stroke='%23D4A83A' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='24' y1='16' x2='28' y2='16' stroke='%23D4A83A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0F1114;
+  --bg2:     #14171C;
+  --bg3:     #191D24;
+  --acc:     #5D6879;
+  --txt:     #ACB3BD;
+  --amber:   #D4A83A;
+  --a10:     rgba(212,168,58,.10);
+  --a18:     rgba(212,168,58,.18);
+  --a35:     rgba(212,168,58,.35);
+  --border:  rgba(93,104,121,.22);
+  --radius:  8px;
+  --rad-lg:  16px;
+  --fb:      'Quicksand', sans-serif;
+  --ft:      'Cinzel', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--fb);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── amber fixed button ── */
+#btn-locu {
+  position: fixed;
+  top: 16px; right: 16px;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: none; cursor: pointer;
+  z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #1C1000;
+  padding-left: 2px;
+  box-shadow: 0 4px 18px var(--a35);
+  transition: transform .14s, box-shadow .14s;
+}
+#btn-locu:hover { transform: scale(1.07); box-shadow: 0 6px 26px rgba(212,168,58,.52); }
+#btn-locu.active { background: var(--acc); color: var(--txt); padding-left: 0; }
+
+/* ── locução modal ── */
+.locu-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,12,14,.82);
+  z-index: 9998; align-items: center; justify-content: center;
+}
+.locu-overlay.open { display: flex; }
+.locu-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rad-lg); padding: 36px 28px;
+  max-width: 380px; width: calc(100% - 32px); text-align: center;
+}
+.locu-card h3 {
+  font-family: var(--ft); font-size: 17px;
+  color: var(--amber); margin-bottom: 14px;
+}
+.locu-card p { font-size: 13px; color: var(--txt); line-height: 1.7; margin-bottom: 22px; }
+.locu-card code {
+  background: var(--a10); color: var(--amber);
+  padding: 2px 7px; border-radius: 4px; font-size: 12px;
+}
+.locu-close {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--txt); padding: 10px 26px; border-radius: 6px;
+  cursor: pointer; font-family: var(--fb); font-size: 13px; font-weight: 600;
+}
+
+/* ── locução player bar (oculto até TTS pronto) ── */
+#locu-player {
+  display: none;
+  background: var(--bg3); border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  align-items: center; gap: 12px;
+}
+#locu-player.visible { display: flex; }
+.locu-label { font-size: 11px; color: var(--acc); letter-spacing: .08em; flex: 1; }
+.locu-btn {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--acc); font-size: 16px; padding: 6px;
+  transition: color .14s;
+}
+.locu-btn:hover { color: var(--amber); }
+
+/* ── wrap ── */
+.wrap { max-width: 660px; margin: 0 auto; padding: 36px 16px 80px; }
+
+/* ── header ── */
+.studio-tag {
+  display: inline-block; background: var(--a10);
+  border: 1px solid var(--a18); border-radius: 20px;
+  padding: 4px 16px; font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; color: var(--amber); margin-bottom: 22px;
+}
+.album-title {
+  font-family: var(--ft); font-size: clamp(30px,7vw,48px);
+  font-weight: 600; color: var(--amber); letter-spacing: .03em;
+  line-height: 1.1; margin-bottom: 8px;
+}
+.artist-name {
+  font-size: 16px; font-weight: 600; color: var(--txt);
+  letter-spacing: .06em; margin-bottom: 6px;
+}
+.album-sub { font-size: 12px; color: var(--acc); margin-bottom: 36px; }
+
+/* ── player card ── */
+.player-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rad-lg); overflow: hidden; margin-bottom: 14px;
+}
+
+/* artwork */
+.artwork {
+  position: relative; width: 100%;
+  height: clamp(200px, 48vw, 270px);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(139,105,20,.22) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 90%, rgba(61,43,26,.45) 0%, transparent 60%),
+    linear-gradient(160deg, #0C0E10 0%, #11100D 55%, #0E0C0A 100%);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.artwork-glyph {
+  position: absolute; width: 68%; height: 68%;
+  opacity: .07; pointer-events: none;
+}
+.artwork-info {
+  position: relative; z-index: 2;
+  text-align: center; padding: 16px 20px;
+}
+.aw-num {
+  font-family: var(--ft); font-size: 10px;
+  letter-spacing: .22em; color: var(--amber);
+  opacity: .65; margin-bottom: 10px; text-transform: uppercase;
+}
+.aw-title {
+  font-family: var(--ft); font-size: clamp(17px,4.5vw,24px);
+  font-weight: 600; color: var(--amber); line-height: 1.25;
+  margin-bottom: 6px;
+}
+.aw-artist { font-size: 12px; color: var(--acc); letter-spacing: .05em; }
+
+/* progress */
+.prog-area { padding: 14px 20px 0; }
+.prog-track {
+  height: 4px; background: rgba(93,104,121,.28);
+  border-radius: 2px; cursor: pointer; position: relative;
+}
+.prog-fill {
+  height: 100%; width: 0;
+  background: var(--amber); border-radius: 2px;
+  pointer-events: none; transition: width .1s linear; position: relative;
+}
+.prog-fill::after {
+  content: ''; position: absolute;
+  right: -5px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px;
+  border-radius: 50%; background: var(--amber);
+}
+.prog-times {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--acc); margin-top: 7px;
+  letter-spacing: .04em;
+}
+
+/* controls */
+.controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 14px 20px 18px;
+}
+.c-btn {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--txt); width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; transition: background .14s, color .14s;
+}
+.c-btn:hover { background: rgba(93,104,121,.18); }
+.c-main {
+  width: 56px; height: 56px; font-size: 21px;
+  background: var(--amber); color: #1C1000;
+  padding-left: 3px;
+  box-shadow: 0 4px 14px var(--a35);
+}
+.c-main:hover { background: #E6BA42; }
+.c-loop.on { color: var(--amber); }
+
+/* ── tracklist ── */
+.tl-head {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em;
+  color: var(--acc); margin-bottom: 10px; padding-left: 4px;
+}
+.track {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; border-radius: var(--radius);
+  cursor: pointer; border: 1px solid transparent;
+  transition: background .13s;
+}
+.track:hover { background: rgba(93,104,121,.09); }
+.track.active { background: var(--a10); border-color: var(--a18); }
+.track.active .t-name { color: var(--amber); }
+
+.t-anim {
+  display: none; gap: 2px; align-items: flex-end;
+  height: 14px; width: 24px; flex-shrink: 0;
+}
+.track.playing .t-anim { display: flex; }
+.track.playing .t-idx { display: none; }
+
+.bar { width: 3px; background: var(--amber); border-radius: 2px; }
+.bar:nth-child(1) { animation: bb .75s ease-in-out infinite alternate; }
+.bar:nth-child(2) { animation: bb .75s ease-in-out infinite alternate .15s; }
+.bar:nth-child(3) { animation: bb .75s ease-in-out infinite alternate .3s; }
+@keyframes bb { from { height: 4px; } to { height: 14px; } }
+
+.t-idx {
+  font-family: var(--ft); font-size: 10px; color: var(--acc);
+  width: 24px; text-align: center; flex-shrink: 0;
+}
+.t-info { flex: 1; min-width: 0; }
+.t-name {
+  font-size: 14px; font-weight: 600; color: var(--txt);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.t-dur { font-size: 11px; color: var(--acc); flex-shrink: 0; }
+
+/* ── manifesto ── */
+.manifesto {
+  border-left: 3px solid var(--amber);
+  background: var(--a10);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 22px 24px; margin: 32px 0;
+}
+.manifesto p {
+  font-family: var(--ft); font-size: 16px; font-weight: 400;
+  color: var(--amber); line-height: 1.75; letter-spacing: .02em;
+}
+.manifesto .m-credit {
+  font-size: 11px; color: var(--acc);
+  margin-top: 10px; letter-spacing: .07em;
+}
+
+/* ── cta ── */
+.cta {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rad-lg); padding: 36px 24px;
+  margin-bottom: 32px; text-align: center;
+}
+.cta h2 {
+  font-family: var(--ft); font-size: 19px;
+  color: var(--amber); margin-bottom: 18px; line-height: 1.35;
+}
+.cta-body {
+  font-size: 15px; color: var(--txt); line-height: 1.85;
+  max-width: 480px; margin: 0 auto 28px;
+}
+.cta-body strong { color: var(--amber); font-weight: 700; }
+
+.qr-wrap {
+  width: 156px; height: 156px; border-radius: var(--radius);
+  background: rgba(93,104,121,.09);
+  border: 2px dashed rgba(93,104,121,.3);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px; margin: 0 auto 14px; overflow: hidden;
+}
+#qr-div canvas { border-radius: 4px; }
+.qr-icon-ph { opacity: .4; }
+.qr-tag { font-size: 10px; color: var(--acc); letter-spacing: .1em; }
+.pix-line { font-size: 12px; color: var(--acc); margin-top: 4px; }
+.cta-note {
+  font-size: 11px; color: var(--acc); margin-top: 18px;
+  line-height: 1.6; opacity: .75;
+}
+
+/* ── ficha ── */
+.section-head {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em;
+  color: var(--acc); margin-bottom: 12px; padding-left: 4px;
+}
+.ficha-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+  margin-bottom: 32px;
+}
+.ficha-table tr { border-bottom: 1px solid var(--border); }
+.ficha-table tr:last-child { border-bottom: none; }
+.ficha-table td { padding: 9px 4px; vertical-align: top; }
+.ficha-table td:first-child {
+  color: var(--acc); width: 36%; font-size: 10px;
+  letter-spacing: .07em; padding-right: 14px; line-height: 1.4;
+}
+.ficha-table td:last-child { color: var(--txt); font-weight: 600; }
+
+/* ── timestamp ── */
+.timestamp {
+  text-align: center; font-size: 11px; color: var(--acc);
+  letter-spacing: .06em; margin-bottom: 28px; opacity: .65;
+}
+
+/* ── silício ── */
+.silicio {
+  background: #0A0C0E; border: 1px solid var(--border);
+  border-radius: var(--rad-lg); padding: 20px;
+  margin-bottom: 28px; position: relative;
+}
+.sil-head {
+  font-size: 10px; letter-spacing: .18em; color: var(--acc);
+  opacity: .55; margin-bottom: 12px;
+}
+.sil-code {
+  font-family: 'Courier New', monospace; font-size: 11px;
+  color: var(--acc); white-space: pre-wrap; word-break: break-all;
+  line-height: 1.6; max-height: 200px; overflow-y: auto;
+  padding-right: 8px;
+}
+#copy-sil {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--acc); border-radius: 5px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  cursor: pointer; font-family: var(--fb);
+  transition: color .13s;
+}
+#copy-sil:hover { color: var(--amber); }
+
+/* ── footer ── */
+footer {
+  text-align: center; font-size: 11px; color: var(--acc);
+  letter-spacing: .07em; line-height: 1.8;
+  border-top: 1px solid var(--border); padding-top: 18px;
+}
+
+/* ── hidden ── */
+#audio-pool { display: none; }
+
+/* ── responsive ── */
+@media (max-width: 380px) {
+  .album-title { font-size: 26px; }
+  .cta-body { font-size: 14px; }
+  .cta { padding: 28px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOCUÇÃO CHARON — botão fixo ═══ -->
+<button id="btn-locu" title="Locução Charon">▶</button>
+
+<!-- ═══ LOCUÇÃO — modal (sem chave) ═══ -->
+<div class="locu-overlay" id="locu-overlay">
+  <div class="locu-card">
+    <h3>Charon · Locução</h3>
+    <p>
+      A narração deste documento por Charon (Jack Caster, mono, 96kbps AAC)
+      requer a chave Gemini TTS fornecida via ZIP ao início da sessão.
+      <br><br>
+      Configure a variável <code>GEMINI_KEY</code> no bloco CONFIG
+      do documento para ativar.
+    </p>
+    <button class="locu-close" id="locu-close">Entendido</button>
+  </div>
+</div>
+
+<!-- ═══ LOCUÇÃO — player bar (oculto até geração) ═══ -->
+<div id="locu-player">
+  <span class="locu-label">Charon · O Fator Maia</span>
+  <button class="locu-btn" id="locu-pp" title="Play/Pause">▶</button>
+  <button class="locu-btn" id="locu-loop" title="Loop">↻</button>
+  <a class="locu-btn" id="locu-dl" title="Download" download="charon-fator-maia.aac">⬇</a>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <div class="studio-tag">Smart Player · Estúdio Plá</div>
+    <h1 class="album-title">O Fator Maia</h1>
+    <p class="artist-name">Multimente Maia</p>
+    <p class="album-sub">13 faixas · 51 min · Suno AI V5.5 · 2026 · Bauru, Brasil</p>
+  </header>
+
+  <!-- ═══ PLAYER CARD ═══ -->
+  <div class="player-card">
+
+    <!-- artwork -->
+    <div class="artwork">
+      <svg class="artwork-glyph" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#D4A83A" stroke-width="1"/>
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#D4A83A" stroke-width=".5"/>
+        <circle cx="100" cy="100" r="46" fill="none" stroke="#D4A83A" stroke-width="1"/>
+        <circle cx="100" cy="100" r="20" fill="none" stroke="#D4A83A" stroke-width="1.5"/>
+        <g stroke="#D4A83A" stroke-width=".6">
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(0 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(18 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(36 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(54 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(72 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(90 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(108 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(126 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(144 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(162 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(180 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(198 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(216 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(234 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(252 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(270 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(288 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(306 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(324 100 100)"/>
+          <line x1="100" y1="4" x2="100" y2="16" transform="rotate(342 100 100)"/>
+        </g>
+        <line x1="100" y1="54" x2="100" y2="146" stroke="#D4A83A" stroke-width=".4"/>
+        <line x1="54" y1="100" x2="146" y2="100" stroke="#D4A83A" stroke-width=".4"/>
+      </svg>
+      <div class="artwork-info">
+        <div class="aw-num" id="aw-num">Faixa 01 de 13</div>
+        <div class="aw-title" id="aw-title">O Fator Maia</div>
+        <div class="aw-artist">Multimente Maia</div>
+      </div>
+    </div>
+
+    <!-- progress -->
+    <div class="prog-area">
+      <div class="prog-track" id="prog-track">
+        <div class="prog-fill" id="prog-fill"></div>
+      </div>
+      <div class="prog-times">
+        <span id="t-cur">0:00</span>
+        <span id="t-tot">4:44</span>
+      </div>
+    </div>
+
+    <!-- controls -->
+    <div class="controls">
+      <button class="c-btn" id="c-prev" title="Faixa anterior">⏮</button>
+      <button class="c-btn c-main" id="c-play" title="Play / Pausa">▶</button>
+      <button class="c-btn" id="c-next" title="Próxima faixa">⏭</button>
+      <button class="c-btn c-loop" id="c-loop" title="Loop">↻</button>
+    </div>
+  </div><!-- /player-card -->
+
+  <!-- ═══ TRACKLIST ═══ -->
+  <section style="margin-bottom:32px;">
+    <div class="tl-head">Tracklist</div>
+    <div id="tl"></div>
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <div class="manifesto">
+    <p>
+      O Tempo não é Dinheiro. O Tempo é Arte.<br>
+      In Lak'ech. Eu sou o outro você.
+    </p>
+    <p class="m-credit">Kaue Ferreira Moraes · Estúdio Plá · 2026</p>
+  </div>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="cta">
+    <h2>O que você acabou de ouvir<br>não é um álbum.</h2>
+    <div class="cta-body">
+      O Multimente Maia é uma inteligência musical viva — gerada pelo
+      <strong>Smart Player do Estúdio Plá</strong>, aqui, em Bauru, no coração do Brasil.
+      <br><br>
+      Essas mentes incríveis estão disponíveis para criar com você.
+      Seus temas. Suas histórias. Seus sentimentos. Dentro de um universo
+      com identidade real, com alma real, com resultado real.
+      <br><br>
+      Uma única aquisição. Acesso <strong>perpétuo</strong> à produção.
+      Sem mensalidade. Sem contrato. Sem espera.
+      <br><br>
+      Escaneie. Invista. Crie.
+    </div>
+
+    <div class="qr-wrap" id="qr-wrap">
+      <div id="qr-div">
+        <!-- QR gerado via qrcode.js quando PIX_LINK configurado -->
+        <svg class="qr-icon-ph" width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="20" height="20" rx="2" stroke="#5D6879" stroke-width="1.5"/>
+          <rect x="9" y="9" width="10" height="10" fill="#5D6879"/>
+          <rect x="32" y="4" width="20" height="20" rx="2" stroke="#5D6879" stroke-width="1.5"/>
+          <rect x="37" y="9" width="10" height="10" fill="#5D6879"/>
+          <rect x="4" y="32" width="20" height="20" rx="2" stroke="#5D6879" stroke-width="1.5"/>
+          <rect x="9" y="37" width="10" height="10" fill="#5D6879"/>
+          <rect x="32" y="32" width="5" height="5" fill="#5D6879"/>
+          <rect x="41" y="32" width="5" height="5" fill="#5D6879"/>
+          <rect x="32" y="41" width="5" height="5" fill="#5D6879"/>
+          <rect x="41" y="41" width="5" height="5" fill="#5D6879"/>
+          <rect x="37" y="37" width="5" height="5" fill="#5D6879"/>
+        </svg>
+      </div>
+      <div class="qr-tag">Pix</div>
+    </div>
+
+    <div class="pix-line" id="pix-line">Configure PIX_KEY e PIX_LINK no bloco CONFIG.</div>
+    <div class="cta-note">
+      Licença de produção perpétua. Uma aquisição, acesso para sempre.<br>
+      Dúvidas: Estúdio Plá · Bauru, SP, Brasil.
+    </div>
+  </section>
+
+  <!-- ═══ FICHA TÉCNICA ═══ -->
+  <section>
+    <div class="section-head">Ficha Técnica</div>
+    <table class="ficha-table">
+      <tr><td>Produto</td><td>Smart Player — O Fator Maia</td></tr>
+      <tr><td>Artista</td><td>Multimente Maia</td></tr>
+      <tr><td>Faixas</td><td>13 · ~51 min</td></tr>
+      <tr><td>Motor</td><td>Smart Player · Estúdio Plá</td></tr>
+      <tr><td>Plataforma</td><td>Suno AI V5.5</td></tr>
+      <tr><td>Perfil Suno</td><td>@la_smartmaster (L.A. Smart Master)</td></tr>
+      <tr><td>Diretor geral</td><td>Kaue Ferreira Moraes</td></tr>
+      <tr><td>Produtor executivo</td><td>L.A. Smart Master · Estúdio Plá</td></tr>
+      <tr><td>Formato de entrega</td><td>AAC 128kbps · sem download</td></tr>
+      <tr><td>Declaração IA</td><td>Produção musical gerada com Suno AI V5.5. Direção artística e curadoria: Estúdio Plá.</td></tr>
+      <tr><td>Ano</td><td>2026</td></tr>
+      <tr><td>País</td><td>Brasil · Bauru, SP</td></tr>
+      <tr><td>Template</td><td>BlackDesk v3.0</td></tr>
+    </table>
+  </section>
+
+  <!-- ═══ TIMESTAMP ═══ -->
+  <div class="timestamp">Renderizado em <span id="ts"></span></div>
+
+  <!-- ═══ SILÍCIO ═══ -->
+  <section class="silicio">
+    <div class="sil-head">SILÍCIO · CÓDIGO DE CONTINUIDADE</div>
+    <button id="copy-sil">COPIAR</button>
+    <pre class="sil-code" id="sil-code"></pre>
+  </section>
+
+  <footer>
+    Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados.<br>
+    Smart Player · Processamento Linear Ambiônico · Bauru, SP, Brasil
+  </footer>
+
+</div><!-- /wrap -->
+
+<!-- pool de áudio (oculto) -->
+<div id="audio-pool"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIG — preencher antes do deploy
+// ═══════════════════════════════════════════════
+const CONFIG = {
+  GEMINI_KEY : '',             // Chave Gemini TTS (Charon) — fornecida via ZIP
+  PIX_KEY    : '',             // Chave Pix (e-mail, CPF, telefone ou aleatória)
+  PIX_LINK   : '',             // URL de pagamento Pix (para QR code)
+  PIX_PRECO  : 'R$ [VALOR]',  // Preço exibido no CTA
+  AUDIO_BASE : 'audio/',       // Subpasta dos AAC no Netlify
+};
+
+// ═══════════════════════════════════════════════
+// TRACKLIST
+// ═══════════════════════════════════════════════
+const TRACKS = [
+  { n:1,  t:'O Fator Maia',                   d:'4:44', f:'01-o-fator-maia.aac'                    },
+  { n:2,  t:'The Kin Of Time',                d:'4:09', f:'02-the-kin-of-time.aac'                 },
+  { n:3,  t:'Raízes Da Terra Viva',           d:'3:44', f:'03-raizes-da-terra-viva.aac'            },
+  { n:4,  t:'O Tempo Quadridimensional',      d:'4:34', f:'04-o-tempo-quadridimensional.aac'       },
+  { n:5,  t:'A Frequência Treze Vinte',       d:'4:39', f:'05-a-frequencia-treze-vinte.aac'        },
+  { n:6,  t:'O Tzolkin',                      d:'2:53', f:'06-o-tzolkin.aac'                       },
+  { n:7,  t:'A Frequência Perpétua',          d:'4:04', f:'07-a-frequencia-perpetua.aac'           },
+  { n:8,  t:'O Sincronário Da Paz',           d:'4:14', f:'08-o-sincronario-da-paz.aac'            },
+  { n:9,  t:'O Tempo E O Universo',           d:'4:12', f:'09-o-tempo-e-o-universo.aac'            },
+  { n:10, t:'Os Poderes Das Ondas Encantadas',d:'4:19', f:'10-os-poderes-das-ondas-encantadas.aac' },
+  { n:11, t:'A Zoosfera',                     d:'3:23', f:'11-a-zoosfera.aac'                      },
+  { n:12, t:'Ventre Cósmico Ciclo Maia',      d:'4:27', f:'12-ventre-cosmico-ciclo-maia.aac'      },
+  { n:13, t:'O Fluxo Do Agora',               d:'--:--', f:'13-o-fluxo-do-agora.aac'              },
+];
+
+// ═══════════════════════════════════════════════
+// PLAYER STATE
+// ═══════════════════════════════════════════════
+let idx = 0, playing = false, looping = false, aud = null;
+
+// ═══════════════════════════════════════════════
+// BUILD TRACKLIST
+// ═══════════════════════════════════════════════
+const tlEl = document.getElementById('tl');
+TRACKS.forEach((tr, i) => {
+  const el = document.createElement('div');
+  el.className = 'track' + (i===0 ? ' active' : '');
+  el.innerHTML =
+    '<div class="t-anim"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>' +
+    '<div class="t-idx">' + String(tr.n).padStart(2,'0') + '</div>' +
+    '<div class="t-info"><div class="t-name">' + tr.t + '</div></div>' +
+    '<div class="t-dur">' + tr.d + '</div>';
+  el.addEventListener('click', () => select(i, true));
+  tlEl.appendChild(el);
+});
+
+// ═══════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════
+function getAud() {
+  if (!aud) {
+    aud = new Audio();
+    aud.preload = 'none';
+    aud.addEventListener('timeupdate', onTU);
+    aud.addEventListener('ended', onEnd);
+    aud.addEventListener('error', onErr);
+    aud.addEventListener('contextmenu', e => e.preventDefault());
+    document.getElementById('audio-pool').appendChild(aud);
+  }
+  return aud;
+}
+
+function select(i, autoplay) {
+  idx = i;
+  const tr = TRACKS[i];
+
+  document.getElementById('aw-num').textContent =
+    'Faixa ' + String(tr.n).padStart(2,'0') + ' de 13';
+  document.getElementById('aw-title').textContent = tr.t;
+  document.getElementById('t-tot').textContent = tr.d !== '--:--' ? tr.d : '?:??';
+  document.getElementById('t-cur').textContent = '0:00';
+  document.getElementById('prog-fill').style.width = '0%';
+
+  document.querySelectorAll('.track').forEach((el,j) => {
+    el.classList.toggle('active', j===i);
+    el.classList.remove('playing');
+  });
+
+  const a = getAud();
+  a.src = CONFIG.AUDIO_BASE + tr.f;
+  a.load();
+
+  if (autoplay) { doPlay(); } else { playing = false; syncBtn(); }
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: tr.t, artist: 'Multimente Maia', album: 'O Fator Maia'
+    });
+    navigator.mediaSession.setActionHandler('previoustrack', prev);
+    navigator.mediaSession.setActionHandler('nexttrack', next);
+  }
+}
+
+function doPlay() {
+  getAud().play().then(() => {
+    playing = true; syncBtn();
+    document.querySelectorAll('.track')[idx].classList.add('playing');
+  }).catch(() => { playing = false; syncBtn(); });
+}
+
+function doPause() {
+  getAud().pause(); playing = false; syncBtn();
+  document.querySelectorAll('.track').forEach(el => el.classList.remove('playing'));
+}
+
+function togglePlay() {
+  if (playing) { doPause(); }
+  else { aud && aud.src ? doPlay() : select(idx, true); }
+}
+
+function next() { select((idx+1) % TRACKS.length, playing); }
+function prev() {
+  if (aud && aud.currentTime > 3) { aud.currentTime = 0; return; }
+  select((idx - 1 + TRACKS.length) % TRACKS.length, playing);
+}
+
+function toggleLoop() {
+  looping = !looping;
+  if (aud) aud.loop = looping;
+  document.getElementById('c-loop').classList.toggle('on', looping);
+}
+
+function syncBtn() {
+  document.getElementById('c-play').textContent = playing ? '⏸' : '▶';
+}
+
+function fmt(s) {
+  const m = Math.floor(s/60);
+  return m + ':' + String(Math.floor(s%60)).padStart(2,'0');
+}
+
+function onTU() {
+  if (!aud.duration) return;
+  const p = (aud.currentTime / aud.duration) * 100;
+  document.getElementById('prog-fill').style.width = p + '%';
+  document.getElementById('t-cur').textContent = fmt(aud.currentTime);
+  if (!isNaN(aud.duration))
+    document.getElementById('t-tot').textContent = fmt(aud.duration);
+}
+function onEnd() { if (!looping) next(); }
+function onErr() { playing = false; syncBtn(); document.querySelectorAll('.track').forEach(el => el.classList.remove('playing')); }
+
+// progress seek
+document.getElementById('prog-track').addEventListener('click', e => {
+  if (!aud || !aud.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  aud.currentTime = ((e.clientX - r.left) / r.width) * aud.duration;
+});
+
+// controls
+document.getElementById('c-play').addEventListener('click', togglePlay);
+document.getElementById('c-prev').addEventListener('click', prev);
+document.getElementById('c-next').addEventListener('click', next);
+document.getElementById('c-loop').addEventListener('click', toggleLoop);
+
+// keyboard
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Space')       { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight')  next();
+  if (e.code === 'ArrowLeft')   prev();
+});
+
+// ═══════════════════════════════════════════════
+// LOCUÇÃO — botão amber
+// ═══════════════════════════════════════════════
+document.getElementById('btn-locu').addEventListener('click', () => {
+  if (!CONFIG.GEMINI_KEY) {
+    document.getElementById('locu-overlay').classList.add('open');
+    return;
+  }
+  // TTS Charon: implementar com GEMINI_KEY disponível
+  // Engenharia: Neve 1073, SSL 4000G, Studer A800, Dolby Atmos mono
+  // -24 LUFS, -1 dBTP, 2s silêncio início/fim, PCM 24kHz → AAC 96kbps mono
+});
+document.getElementById('locu-close').addEventListener('click', () => {
+  document.getElementById('locu-overlay').classList.remove('open');
+});
+document.getElementById('locu-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ═══════════════════════════════════════════════
+// QR CODE / PIX
+// ═══════════════════════════════════════════════
+if (CONFIG.PIX_LINK) {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload = () => {
+    const qDiv = document.getElementById('qr-div');
+    qDiv.innerHTML = '';
+    new QRCode(qDiv, {
+      text: CONFIG.PIX_LINK, width: 136, height: 136,
+      colorDark: '#D4A83A', colorLight: '#14171C',
+    });
+  };
+  document.head.appendChild(s);
+}
+if (CONFIG.PIX_KEY && CONFIG.PIX_PRECO) {
+  document.getElementById('pix-line').textContent =
+    'Pix · ' + CONFIG.PIX_KEY + ' · ' + CONFIG.PIX_PRECO;
+}
+
+// ═══════════════════════════════════════════════
+// TIMESTAMP
+// ═══════════════════════════════════════════════
+document.getElementById('ts').textContent = new Date().toLocaleString('pt-BR', {
+  weekday:'long', year:'numeric', month:'long', day:'numeric',
+  hour:'2-digit', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+});
+
+// ═══════════════════════════════════════════════
+// SILÍCIO
+// ═══════════════════════════════════════════════
+const SIL = {
+  documento : '2026-09-17_Smart_Player_BlackDesk_Fator_Maia.html',
+  versao    : '1.0.0',
+  template  : 'BlackDesk v3.0',
+  produto   : 'Smart Player — O Fator Maia',
+  artista   : 'Multimente Maia',
+  faixas    : 13,
+  duracao   : '~51 min',
+  motor     : 'Suno AI V5.5 · @la_smartmaster',
+  diretor   : 'Kaue Ferreira Moraes',
+  produtor  : 'L.A. Smart Master · Estúdio Plá',
+  formato   : 'AAC 128kbps · sem download',
+  deploy    : 'smartplayer-pla.netlify.app/fator-maia',
+  audio_base: CONFIG.AUDIO_BASE,
+  charon_tts: 'Jack Caster · mono · 96kbps AAC · chave ' + (CONFIG.GEMINI_KEY ? 'configurada' : 'NÃO configurada'),
+  pix_status: CONFIG.PIX_LINK ? 'configurado' : 'NÃO configurado',
+  pendentes : [
+    'Converter 13 faixas Suno MP3 → AAC 128kbps',
+    'Upload audio/ para Netlify em /fator-maia/audio/',
+    'Configurar CONFIG.PIX_KEY, CONFIG.PIX_PRECO, CONFIG.PIX_LINK',
+    'Aprovar preço: R$47 pessoal / R$197 pedagógico (Arquiteto)',
+    'Configurar CONFIG.GEMINI_KEY para locução Charon',
+    'ISRC das 13 faixas via ABRAMUS (pós-distribuição)',
+  ],
+  copyright : 'Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá',
+};
+document.getElementById('sil-code').textContent = JSON.stringify(SIL, null, 2);
+
+document.getElementById('copy-sil').addEventListener('click', function() {
+  navigator.clipboard.writeText(document.getElementById('sil-code').textContent).then(() => {
+    this.textContent = 'COPIADO';
+    setTimeout(() => this.textContent = 'COPIAR', 2200);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+select(0, false);
+</script>
+</body>
+</html>

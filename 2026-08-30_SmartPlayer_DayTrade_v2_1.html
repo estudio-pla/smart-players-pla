@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-08-30_SmartPlayer_DayTrade_v2</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--sf:#161A1F;--card:#1D2229;--acc:#5D6879;--txt:#ACB3BD;--t2:#6B7280;--ts:#C8CDD5;--am:#D4A83A;--gr:#40916C;--rd:#B03030;--rdl:#E07070;--teal:#2DD4BF;--pink:#F87171;}
+*{margin:0;padding:0;box-sizing:border-box;font-style:normal;}
+body{background:var(--bg);color:var(--txt);font-family:"Quicksand",sans-serif;font-weight:400;line-height:1.65;min-height:100vh;padding-bottom:80px;}
+#btn-fab{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--am);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.35);transition:transform .2s,box-shadow .2s;color:#1A1208;font-size:20px;padding-left:2px;font-family:"Quicksand",sans-serif;}
+#btn-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(212,168,58,.55);}
+#btn-fab.spin{animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+/* ONBOARDING */
+#onboard{position:fixed;inset:0;background:var(--bg);z-index:8888;display:flex;align-items:center;justify-content:center;padding:24px;}
+.ob-box{max-width:480px;width:100%;text-align:center;}
+.ob-eye{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--am);text-transform:uppercase;margin-bottom:16px;}
+.ob-h1{font-size:clamp(26px,6vw,40px);font-weight:700;color:var(--ts);margin-bottom:8px;}
+.ob-sub{font-size:14px;font-weight:300;color:var(--acc);margin-bottom:36px;}
+.ob-q{font-size:13px;font-weight:700;color:var(--am);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.ob-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+.ob-card{background:var(--sf);border:1px solid var(--acc);border-radius:12px;padding:20px;cursor:pointer;transition:all .2s;text-align:left;}
+.ob-card:hover{border-color:var(--am);background:var(--card);}
+.ob-card.sel{border-color:var(--am);background:var(--card);border-left:3px solid var(--am);}
+.ob-ctit{font-size:15px;font-weight:700;color:var(--ts);margin-bottom:4px;}
+.ob-cdesc{font-size:12px;color:var(--t2);}
+.ob-start{width:100%;padding:15px;background:var(--am);color:#1A1208;border:none;border-radius:10px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:opacity .2s;opacity:.4;pointer-events:none;}
+.ob-start.rdy{opacity:1;pointer-events:all;}
+.ob-start.rdy:hover{opacity:.85;}
+/* HEADER */
+.hdr{background:var(--sf);border-bottom:2px solid var(--am);padding:24px 20px 16px;text-align:center;}
+.hdr-eye{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--am);text-transform:uppercase;margin-bottom:8px;}
+.hdr h1{font-size:clamp(18px,4vw,28px);font-weight:700;color:var(--ts);margin-bottom:4px;}
+.hdr-meta{font-size:11px;color:var(--t2);}
+.hdr-perfil{display:inline-block;margin-top:6px;background:rgba(212,168,58,.12);border:1px solid rgba(212,168,58,.3);color:var(--am);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 12px;border-radius:20px;}
+/* API BAR */
+.api-bar{background:var(--card);border-bottom:1px solid var(--sf);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.api-lbl{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--am);text-transform:uppercase;white-space:nowrap;}
+#api-inp{flex:1;min-width:120px;background:var(--sf);border:1px solid var(--acc);color:var(--txt);padding:7px 12px;border-radius:6px;font-family:"Quicksand",sans-serif;font-size:12px;font-weight:600;}
+#api-inp:focus{outline:none;border-color:var(--am);}
+.api-sv{padding:7px 14px;background:var(--acc);color:var(--ts);border:none;border-radius:6px;font-family:"Quicksand",sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.api-sv:hover{background:var(--am);color:var(--bg);}
+#api-st{font-size:10px;color:var(--acc);white-space:nowrap;}
+.api-ok{color:var(--gr) !important;}
+/* AUDIO BAR */
+.aud-bar{max-width:860px;margin:8px auto;padding:10px 16px;background:var(--card);border:1px solid var(--acc);border-radius:8px;display:none;align-items:center;gap:12px;width:calc(100% - 32px);}
+.aud-bar.on{display:flex;}
+.aud-lbl{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--am);text-transform:uppercase;white-space:nowrap;}
+.pw{flex:1;height:3px;background:var(--sf);border-radius:2px;cursor:pointer;}
+.pb{height:100%;width:0%;background:var(--am);border-radius:2px;transition:width .1s linear;}
+#aud-time{font-size:11px;color:var(--acc);font-weight:600;white-space:nowrap;}
+/* NAV */
+.nav{display:flex;overflow-x:auto;background:var(--sf);border-bottom:1px solid var(--card);padding:0 8px;gap:2px;-ms-overflow-style:none;scrollbar-width:none;position:sticky;top:0;z-index:100;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-tab{padding:11px 12px;font-size:10px;font-weight:700;color:var(--t2);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;background:none;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;transition:all .2s;position:relative;}
+.nav-tab.active{color:var(--am);border-bottom-color:var(--am);}
+.nav-tab:hover{color:var(--txt);}
+.nav-tab.locked{opacity:.45;cursor:not-allowed;}
+.lock-ic{font-size:9px;position:absolute;top:8px;right:4px;}
+/* SECTIONS */
+.sec{display:none;padding:20px 16px;max-width:860px;margin:0 auto;}
+.sec.active{display:block;}
+.sec-ttl{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--card);}
+.sec-sep{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:2px;text-transform:uppercase;margin:22px 0 12px;padding:7px 0;border-bottom:1px solid var(--card);}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:16px;margin-bottom:12px;}
+.card-a{border-left:3px solid var(--am);}
+.card-g{border-left:3px solid var(--acc);}
+.card-teal{border-left:3px solid var(--teal);}
+.ctit{font-size:14px;font-weight:700;color:var(--ts);margin-bottom:8px;}
+.cbody{font-size:13px;color:var(--txt);line-height:1.8;white-space:pre-line;}
+.ctog{font-size:10px;font-weight:700;color:var(--am);background:none;border:none;cursor:pointer;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;margin-top:10px;padding:0;display:block;}
+.cdet{font-size:12px;color:var(--t2);line-height:1.75;margin-top:10px;display:none;white-space:pre-line;}
+.cdet.open{display:block;}
+.btn-nar{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:transparent;border:1px solid var(--am);color:var(--am);border-radius:6px;font-family:"Quicksand",sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;margin-top:10px;}
+.btn-nar:hover{background:var(--am);color:var(--bg);}
+.btn-nar:disabled{opacity:.4;cursor:not-allowed;}
+/* PROGRESS TAB */
+.prog-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+@media(max-width:480px){.prog-grid{grid-template-columns:1fr;}}
+.prog-card{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.prog-card.unlocked{border-left:3px solid var(--am);}
+.prog-card.locked-c{opacity:.55;cursor:not-allowed;}
+.prog-card.done{border-left:3px solid var(--gr);}
+.prog-num{font-size:32px;font-weight:700;color:var(--am);line-height:1;margin-bottom:6px;}
+.prog-card.done .prog-num{color:var(--gr);}
+.prog-card.locked-c .prog-num{color:var(--acc);}
+.prog-ttl{font-size:13px;font-weight:700;color:var(--ts);margin-bottom:4px;}
+.prog-sub{font-size:11px;color:var(--t2);}
+.prog-badge{position:absolute;top:12px;right:12px;font-size:14px;}
+.prog-bar-wrap{height:3px;background:var(--sf);border-radius:2px;margin-top:10px;}
+.prog-bar-fill{height:100%;background:var(--am);border-radius:2px;transition:width .5s;}
+.prog-card.done .prog-bar-fill{background:var(--gr);}
+/* TEST AREA */
+.test-area{background:var(--sf);border:1px solid var(--am);border-radius:10px;padding:20px;margin-top:24px;}
+.test-ttl{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--am);text-transform:uppercase;margin-bottom:16px;}
+.test-prog{font-size:11px;color:var(--t2);margin-bottom:16px;}
+.test-q{font-size:14px;font-weight:600;color:var(--ts);margin-bottom:16px;line-height:1.6;}
+.test-ops{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.test-op{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:12px 16px;cursor:pointer;font-size:13px;color:var(--txt);text-align:left;font-family:"Quicksand",sans-serif;transition:all .2s;width:100%;}
+.test-op:hover{border-color:var(--am);color:var(--ts);}
+.test-op.correct{background:rgba(64,145,108,.15);border-color:var(--gr);color:var(--gr);}
+.test-op.wrong{background:rgba(176,48,48,.15);border-color:var(--rd);color:var(--rdl);}
+.test-exp{font-size:12px;color:var(--t2);padding:12px;background:var(--card);border-radius:6px;border-left:3px solid var(--am);margin-bottom:12px;display:none;}
+.test-exp.show{display:block;}
+.btn-next-q{padding:10px 24px;background:var(--am);color:#1A1208;border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;display:none;}
+.btn-next-q.show{display:inline-block;}
+.test-result{text-align:center;padding:24px;display:none;}
+.test-result.show{display:block;}
+.result-score{font-size:48px;font-weight:700;margin-bottom:8px;}
+.result-score.pass{color:var(--gr);}
+.result-score.fail{color:var(--rdl);}
+.result-msg{font-size:14px;color:var(--txt);margin-bottom:20px;}
+.btn-retry{padding:12px 24px;background:var(--acc);color:var(--ts);border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px;}
+.btn-retry:hover{background:var(--am);color:var(--bg);}
+/* GAME */
+.score-bar{display:flex;justify-content:center;gap:28px;margin-bottom:14px;padding:14px;background:var(--card);border:1px solid var(--acc);border-radius:8px;}
+.sc-it{text-align:center;}
+.sc-n{font-size:30px;font-weight:700;line-height:1;}
+.sc-l{font-size:9px;font-weight:700;color:var(--t2);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.sc-a .sc-n{color:var(--teal);} .sc-e .sc-n{color:var(--pink);} .sc-t .sc-n{color:var(--t2);}
+.g-pat{display:inline-block;background:rgba(212,168,58,.1);border:1px solid var(--am);color:var(--am);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 12px;border-radius:20px;margin-bottom:10px;}
+#gcv{width:100%;max-width:640px;height:250px;background:#0A0C10;border:1px solid var(--acc);border-radius:8px;display:block;margin:0 auto 14px;}
+.g-q{font-size:15px;font-weight:700;color:var(--ts);margin:0 0 14px;text-align:center;}
+.g-btns{display:flex;gap:12px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;}
+.btn-buy{padding:13px 28px;background:#0B4F40;color:var(--teal);border:1px solid var(--teal);border-radius:8px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.btn-buy:hover{background:var(--teal);color:var(--bg);}
+.btn-sell{padding:13px 28px;background:#4F0B0B;color:var(--pink);border:1px solid var(--pink);border-radius:8px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.btn-sell:hover{background:var(--pink);color:var(--bg);}
+.btn-ng{padding:12px 28px;background:var(--am);color:#1A1208;border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;display:none;}
+.btn-ng:hover{opacity:.85;}
+.g-res{background:var(--card);border-radius:8px;padding:16px;margin:12px 0;display:none;text-align:left;}
+.g-res.gain{border:1px solid var(--teal);} .g-res.loss{border:1px solid var(--pink);}
+.g-rl{font-size:18px;font-weight:700;margin-bottom:8px;}
+.gain .g-rl{color:var(--teal);} .loss .g-rl{color:var(--pink);}
+.g-rt{font-size:13px;color:var(--txt);line-height:1.7;}
+/* DIARY */
+.dr-rec{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:20px;text-align:center;margin-bottom:20px;}
+.rec-st{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--t2);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);}
+.rec-dot.on{background:var(--pink);animation:blink 1s infinite;}
+.rec-timer{font-size:48px;font-weight:300;color:var(--ts);font-variant-numeric:tabular-nums;letter-spacing:4px;margin-bottom:14px;}
+.btn-rec{width:64px;height:64px;border-radius:50%;background:var(--card);border:2px solid var(--acc);color:var(--txt);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .2s;}
+.btn-rec.on{background:#4F0B0B;border-color:var(--pink);color:var(--pink);}
+.btn-rec:hover{border-color:var(--am);color:var(--am);}
+.rec-hint{font-size:11px;color:var(--t2);margin-top:12px;}
+.grav-item{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.gi-info{flex:1;min-width:0;}
+.gi-data{font-size:11px;color:var(--am);font-weight:700;margin-bottom:2px;}
+.gi-dur{font-size:10px;color:var(--t2);}
+.gi-btns{display:flex;gap:8px;}
+.gi-btn{padding:6px 12px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;font-family:"Quicksand",sans-serif;letter-spacing:1px;text-transform:uppercase;transition:all .2s;border:1px solid var(--acc);background:transparent;color:var(--t2);}
+.gi-btn:hover{border-color:var(--am);color:var(--am);}
+.gi-btn.del:hover{border-color:var(--pink);color:var(--pink);}
+.empty-st{text-align:center;padding:40px 20px;color:var(--t2);font-size:13px;line-height:2;}
+/* MUSIC */
+.gen-sel{width:100%;background:var(--card);border:1px solid var(--acc);color:var(--txt);padding:12px 16px;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:600;margin-bottom:12px;appearance:none;cursor:pointer;}
+.gen-sel:focus{outline:none;border-color:var(--am);}
+.style-badge{display:inline-block;background:rgba(212,168,58,.1);border:1px solid rgba(212,168,58,.3);color:var(--am);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:16px;}
+.gen-btn{width:100%;padding:14px;background:var(--am);color:#1A1208;border:none;border-radius:8px;font-family:"Quicksand",sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;transition:opacity .2s;}
+.gen-btn:hover{opacity:.85;}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;}
+.load-b{text-align:center;padding:32px;display:none;}
+.spinner{width:32px;height:32px;border:3px solid var(--card);border-top-color:var(--am);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+.load-t{font-size:13px;color:var(--am);font-weight:600;letter-spacing:2px;}
+.out-block{background:var(--sf);border:1px solid var(--acc);border-radius:8px;margin-bottom:12px;overflow:hidden;}
+.out-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--acc);}
+.out-lbl{font-size:10px;font-weight:700;color:var(--am);letter-spacing:1.5px;text-transform:uppercase;}
+.char-c{font-size:10px;font-weight:600;color:var(--t2);}
+.ok-c{color:var(--gr);} .warn-c{color:var(--rdl);}
+.copy-btn{position:sticky;top:8px;padding:5px 12px;background:var(--acc);color:var(--txt);border:none;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;font-family:"Quicksand",sans-serif;transition:all .2s;}
+.copy-btn:hover{background:var(--am);color:var(--bg);}
+.copy-btn.cp{background:var(--gr);color:var(--bg);}
+.out-content{padding:14px;font-size:12px;color:var(--txt);white-space:pre-wrap;line-height:1.75;max-height:320px;overflow-y:auto;text-align:left;}
+/* DNA */
+.json-block{background:var(--sf);border:1px solid var(--acc);border-radius:8px;overflow:hidden;}
+.json-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--acc);}
+.json-c{padding:14px;font-size:10px;color:var(--t2);white-space:pre-wrap;max-height:540px;overflow-y:auto;font-family:"Courier New",monospace;line-height:1.6;text-align:left;}
+/* FOOTER */
+.footer{text-align:center;padding:24px 16px;font-size:10px;color:var(--t2);border-top:1px solid var(--card);margin-top:40px;letter-spacing:.5px;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:2px;}
+@media(max-width:600px){
+  .api-bar{padding:10px 12px;}
+  .g-btns{gap:8px;}
+  .btn-buy,.btn-sell{padding:11px 18px;font-size:13px;}
+  .score-bar{gap:18px;}
+  .rec-timer{font-size:36px;}
+  .prog-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboard">
+  <div class="ob-box">
+    <div class="ob-eye">Estúdio Plá · Smart Player</div>
+    <h1 class="ob-h1">Day Trade</h1>
+    <div class="ob-sub">Mini Índice · Mini Dólar · B3</div>
+    <div class="ob-q">Qual é o seu perfil de trader?</div>
+    <div class="ob-cards">
+      <div class="ob-card" onclick="selPerfil('agressivo',this)">
+        <div class="ob-ctit">Agressivo — Self Performance</div>
+        <div class="ob-cdesc">Decisões rápidas, alta frequência, energia máxima. Você quer ir fundo.</div>
+      </div>
+      <div class="ob-card" onclick="selPerfil('moderado',this)">
+        <div class="ob-ctit">Moderado</div>
+        <div class="ob-cdesc">Equilíbrio entre técnica e disciplina. Análise antes de ação.</div>
+      </div>
+      <div class="ob-card" onclick="selPerfil('conservador',this)">
+        <div class="ob-ctit">Conservador</div>
+        <div class="ob-cdesc">Preservação de capital, paciência, baixo risco. O longo prazo manda.</div>
+      </div>
+    </div>
+    <button class="ob-start" id="ob-start" onclick="iniciar()">Começar Jornada</button>
+  </div>
+</div>
+
+<button id="btn-fab" onclick="fabAct()" title="Play / Pause narração">▶</button>
+<audio id="main-audio" style="display:none"></audio>
+
+<div class="hdr">
+  <div class="hdr-eye">Estúdio Plá · Smart Player</div>
+  <h1>Day Trade</h1>
+  <div class="hdr-meta">Mini Índice (WIN) · Mini Dólar (WDO) · B3 · v2.0 · 30.08.2026</div>
+  <div class="hdr-perfil" id="hdr-perfil" style="display:none"></div>
+</div>
+
+<div class="api-bar">
+  <span class="api-lbl">Gemini API</span>
+  <input type="password" id="api-inp" placeholder="Cole sua chave API Gemini aqui">
+  <button class="api-sv" onclick="saveKey()">Salvar</button>
+  <span id="api-st">Não configurada</span>
+</div>
+
+<div id="aud-bar" class="aud-bar">
+  <span class="aud-lbl">Charon</span>
+  <div class="pw" onclick="seekAud(event)"><div id="pb" class="pb"></div></div>
+  <span id="aud-time">0:00</span>
+</div>
+
+<nav class="nav" id="main-nav">
+  <button class="nav-tab active" onclick="showTab('prog',this)">Progresso</button>
+  <button class="nav-tab" id="tab-n1" onclick="tryTab(1,this)">N1 — Fundamentos</button>
+  <button class="nav-tab locked" id="tab-n2" onclick="tryTab(2,this)">N2 — Passos<span class="lock-ic">🔒</span></button>
+  <button class="nav-tab locked" id="tab-n3" onclick="tryTab(3,this)">N3 — Técnica<span class="lock-ic">🔒</span></button>
+  <button class="nav-tab locked" id="tab-n4" onclick="tryTab(4,this)">N4 — Mentalidade<span class="lock-ic">🔒</span></button>
+  <button class="nav-tab" onclick="showTab('game',this)">Game</button>
+  <button class="nav-tab" onclick="showTab('diario',this)">Diário</button>
+  <button class="nav-tab" onclick="showTab('musica',this)">Música</button>
+</nav>
+
+<div class="sec active" id="tab-prog">
+  <div class="sec-ttl">Sua Jornada</div>
+  <div class="prog-grid" id="prog-grid"></div>
+  <div class="card card-a" style="margin-top:8px;">
+    <div class="ctit" style="font-size:12px;color:var(--am);">📋 Como funciona</div>
+    <div class="cbody" style="font-size:12px;">Complete cada nível em sequência. No final de cada módulo há um teste. Aprovação mínima: N1 e N2 → 70% · N3 → 75% · N4 → 80%. Cada nível só abre após aprovação no anterior.</div>
+  </div>
+</div>
+
+<div class="sec" id="tab-n1"><div id="ct-n1"></div></div>
+<div class="sec" id="tab-n2"><div id="ct-n2"></div></div>
+<div class="sec" id="tab-n3"><div id="ct-n3"></div></div>
+<div class="sec" id="tab-n4"><div id="ct-n4"></div></div>
+
+<div class="sec" id="tab-game">
+  <div class="sec-ttl">Trader Trainer — Simulador de Decisão</div>
+  <div class="score-bar">
+    <div class="sc-it sc-a"><div class="sc-n" id="sc-a">0</div><div class="sc-l">Acertos</div></div>
+    <div class="sc-it sc-t"><div class="sc-n" id="sc-t">0</div><div class="sc-l">Total</div></div>
+    <div class="sc-it sc-e"><div class="sc-n" id="sc-e">0</div><div class="sc-l">Erros</div></div>
+  </div>
+  <div style="text-align:center;">
+    <div id="g-pat" class="g-pat">Carregando...</div>
+    <canvas id="gcv"></canvas>
+    <div class="g-q" id="g-q">Analise o gráfico. Qual é sua decisão?</div>
+    <div class="g-btns" id="g-btns">
+      <button class="btn-buy" onclick="decide('BUY')">▲ Comprar</button>
+      <button class="btn-sell" onclick="decide('SELL')">▼ Vender</button>
+    </div>
+    <div class="g-res" id="g-res"><div class="g-rl" id="g-rl"></div><div class="g-rt" id="g-rt"></div></div>
+    <button class="btn-ng" id="btn-ng" onclick="nextScen()">Próximo Desafio →</button>
+  </div>
+</div>
+
+<div class="sec" id="tab-diario">
+  <div class="sec-ttl">Diário do Trader</div>
+  <div class="dr-rec">
+    <div class="rec-st"><div class="rec-dot" id="rec-dot"></div><span id="rec-stxt">Pronto para gravar</span></div>
+    <div class="rec-timer" id="rec-timer">0:00</div>
+    <button class="btn-rec" id="btn-rec" onclick="togRec()"><span id="rec-ic">🎙</span></button>
+    <div class="rec-hint">Pressione para iniciar · Pressione novamente para parar e salvar</div>
+  </div>
+  <div class="sec-ttl" style="margin-top:20px;">Gravações Salvas</div>
+  <div id="grav-list"></div>
+</div>
+
+<div class="sec" id="tab-musica">
+  <div class="sec-ttl">Gerador de Músicas Educacionais</div>
+  <div class="card card-a" style="margin-bottom:20px;">
+    <div class="ctit" style="font-size:12px;color:var(--am);">Como funciona</div>
+    <div class="cbody" style="font-size:12px;">Selecione o tópico. O sistema usa o protocolo do Estúdio Plá alinhado ao seu perfil para gerar uma música nova sobre o conteúdo — sempre diferente. Os 3 blocos vão direto para o Suno AI e são salvos automaticamente em Downloads.</div>
+  </div>
+  <label style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--am);text-transform:uppercase;display:block;margin-bottom:8px;">Tópico</label>
+  <select class="gen-sel" id="mus-sel" onchange="updStyle()"></select>
+  <div id="mus-style" class="style-badge"></div>
+  <button class="gen-btn" id="btn-gen" onclick="gerarMus()">Gerar Nova Música</button>
+  <div class="load-b" id="load-mus"><div class="spinner"></div><div class="load-t">Compondo...</div></div>
+  <div id="mus-out"></div>
+</div>
+
+<div class="sec" id="tab-dna">
+  <div class="sec-ttl">Base de Conhecimento — DNA v2.0</div>
+  <div class="json-block">
+    <div class="json-head"><span class="out-lbl">DNA Completo</span><button class="copy-btn" onclick="copDNA(this)">Copiar</button></div>
+    <div class="json-c" id="dna-d"></div>
+  </div>
+</div>
+
+<footer class="footer">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</footer>
+
+<script>
+const NIVEIS=[{"id": 1, "titulo": "Fundamentos", "subtitulo": "A base de tudo", "minimo": 70, "secoes": [{"id": "n1s1", "titulo": "O que é Day Trade", "txt": "Imagina que você acorda de manhã, olha o mercado, faz uma operação, e antes do jantar já sabe se ganhou ou perdeu. Sem suspense de semanas. Sem esperar o próximo trimestre. O day trade funciona assim — você entra e sai do mercado no mesmo dia, sempre.\n\nNão tem posição dormindo. Não tem surpresa de madrugada. Você abre, você fecha. Simples assim na teoria. Desafiador na prática. E completamente possível para qualquer pessoa maior de dezoito anos que estude de verdade.\n\nO mercado não liga para sua formação, seu emprego anterior, seu sotaque. Ele só responde a uma coisa: decisão bem tomada no momento certo. E decisão bem tomada começa com conhecimento. É exatamente por isso que você está aqui.", "loc": "Day trade é quando você compra ou vende um ativo e encerra tudo no mesmo dia. Sem exceção. Não há posição aberta no dia seguinte. É uma modalidade que exige disciplina, estudo e atenção — mas que qualquer pessoa maior de dezoito anos pode aprender e praticar."}, {"id": "n1s2", "titulo": "Mini Índice — WIN", "txt": "A bolsa brasileira tem um termômetro. Ele se chama Ibovespa — um número que sobe quando as ações das maiores empresas do Brasil sobem, e cai quando elas caem. O Mini Índice, carinhosamente chamado de WIN, é uma forma de operar esse termômetro diretamente.\n\nCada ponto do WIN vale vinte centavos. Parece pouco? Quando o mercado anda duzentos, trezentos, quinhentos pontos em poucas horas — e ele anda — você começa a sentir o peso disso.\n\nO WIN é intenso. Ele reage ao que acontece nas bolsas americanas, às notícias do governo, ao dólar, ao humor do mercado global. É um ativo que exige atenção e respeito. Mas quem aprende a lê-lo bem encontra oportunidades todos os dias.", "loc": "O Mini Índice é um contrato futuro baseado no Ibovespa. Cada ponto vale vinte centavos. Se o mercado subir quinhentos pontos e você estiver comprado, você ganha cem reais por contrato. É volátil e reage ao cenário econômico nacional e internacional."}, {"id": "n1s3", "titulo": "Mini Dólar — WDO", "txt": "Se o WIN é o coração da bolsa brasileira, o WDO é a janela para o mundo. O Mini Dólar acompanha o preço do dólar americano em reais — e cada ponto dele vale dez reais.\n\nDiferente do WIN, o WDO tem um temperamento mais técnico. Ele respeita muito bem os níveis de preço — sobe até uma resistência e para, cai até um suporte e reage. Para quem gosta de gráfico limpo e operação estruturada, o Mini Dólar pode ser um grande aliado.\n\nE o mais interessante: você não precisa ter dólares no bolso para operar dólar. O WDO é um contrato futuro — você está apostando na direção do câmbio, não comprando a moeda de verdade.", "loc": "O Mini Dólar é um contrato futuro que acompanha o dólar americano frente ao real. Cada ponto vale dez reais. Ele opera de forma mais técnica e travada em zonas de liquidez, respeitando bem suportes, resistências e o VWAP do dia."}, {"id": "n1s4", "titulo": "O que é a B3", "txt": "Toda operação que você vai aprender aqui acontece em um único lugar: a B3. É a Bolsa de Valores do Brasil, localizada em São Paulo. É ela quem organiza o baile — define as regras, os horários, as margens e garante que toda compra tem uma venda do outro lado.\n\nPensa na B3 como um cartório gigante e digital que registra cada transação e garante que ninguém saia sem pagar o que deve. Essa garantia é o que torna o mercado futuro confiável mesmo sendo movimentado por milhares de pessoas ao mesmo tempo.", "loc": "A B3 é a Bolsa de Valores do Brasil. É onde todos os contratos futuros são negociados. Ela garante que toda operação seja liquidada corretamente e define as regras do mercado, os horários de funcionamento e as margens necessárias para operar."}, {"id": "n1s5", "titulo": "Alavancagem — O poder que respeita", "txt": "Aqui mora o ponto mais importante — e o mais mal compreendido — de todo o day trade.\n\nVocê não precisa ter o valor total de um contrato para operá-lo. Você deposita uma margem de garantia — uma fração do valor — e consegue movimentar um capital muito maior. Isso é alavancagem.\n\nUm exemplo direto: com alguns milhares de reais de margem, você pode operar contratos que valem dezenas de milhares. Se o mercado for a seu favor, seu ganho é calculado sobre o contrato inteiro. E se for contra? A perda também.\n\nAlavancagem não é vilã. É uma ferramenta. Uma faca afiada nas mãos de quem sabe usar corta preciso. Nas mãos de quem não sabe, machuca. O gerenciamento de risco — que você vai aprender logo adiante — é o que transforma a alavancagem em aliada.", "loc": "Para operar contratos futuros, você deposita apenas uma fração do valor total — isso é a margem de garantia. Esse mecanismo se chama alavancagem. Ele amplifica os ganhos, mas também amplifica as perdas na mesma proporção. Por isso o gerenciamento de risco é a base de tudo."}, {"id": "n1s6", "titulo": "Horários — Quando o mercado respira", "txt": "O Mini Índice funciona das 9h às 17h55. O Mini Dólar das 9h às 18h.\n\nMas dentro desse horário, nem todo momento é igual. Os primeiros trinta minutos — das 9h às 9h30 — são os mais voláteis do dia. O mercado está digerindo tudo que aconteceu durante a madrugada, reagindo às bolsas americanas, se posicionando. É um momento de oportunidade e de risco ao mesmo tempo.\n\nDas 12h às 13h30, o mercado respira mais devagar. Liquidez cai, movimentos ficam mais imprevisíveis. Muitos traders experientes ficam de fora nesse intervalo.\n\nA tarde, especialmente depois das 14h30 com a abertura de Nova York, costuma trazer novos movimentos. Cada horário tem seu comportamento. Conhecê-los é parte da preparação.", "loc": "O Mini Índice funciona das nove às dezessete horas e cinquenta e cinco. O Mini Dólar vai até as dezoito horas. A maior volatilidade acontece na abertura e no fechamento. Muitos traders aguardam até às nove e meia antes de entrar no mercado."}], "teste": [{"q": "No day trade, você pode carregar uma posição para o dia seguinte se o mercado estiver a seu favor?", "ops": ["Sim, se o lucro justificar", "Não, todas as posições precisam ser encerradas no mesmo dia", "Depende da corretora"], "r": 1, "exp": "No day trade, todas as posições são encerradas no mesmo dia — sem exceção. Carregar posições é swing trade."}, {"q": "Cada ponto do Mini Índice vale:", "ops": ["R$ 1,00", "R$ 0,20", "R$ 10,00"], "r": 1, "exp": "Cada ponto do WIN vale R$ 0,20. Se o mercado andar 500 pontos a seu favor em 1 contrato, você ganha R$ 100."}, {"q": "O que é alavancagem no mercado futuro?", "ops": ["Um bônus dado pela corretora para traders experientes", "A possibilidade de operar um capital maior do que o depositado como margem", "Um tipo de contrato exclusivo para empresas"], "r": 1, "exp": "Alavancagem é operar um capital maior do que o depositado. Amplifica ganhos e perdas na mesma proporção."}, {"q": "O Mini Dólar é conhecido pela sigla:", "ops": ["WIN", "WDO", "IND"], "r": 1, "exp": "WDO é o código do Mini Dólar na B3. WIN é o Mini Índice."}, {"q": "Qual é o período de maior volatilidade no pregão?", "ops": ["Das 12h às 13h30", "Das 9h às 9h30", "Das 16h às 17h"], "r": 1, "exp": "A abertura — das 9h às 9h30 — é o período mais volátil. O mercado digere as notícias da madrugada e se posiciona."}]}, {"id": 2, "titulo": "Primeiros Passos", "subtitulo": "Entrando no mercado", "minimo": 70, "secoes": [{"id": "n2s1", "titulo": "Tendência — O mercado tem opinião", "txt": "O mercado nunca está parado de verdade. Ele está sempre indo para algum lugar. E a primeira habilidade que um trader desenvolve é simplesmente aprender a perguntar: para onde esse mercado está indo agora?\n\nQuando o mercado sobe, faz uma pausa, sobe de novo, faz outra pausa e sobe mais — ele está em tendência de alta. Cada pausa termina num ponto mais alto que a anterior. O gráfico vai desenhando uma escada subindo.\n\nQuando cai, para, cai de novo, para, cai mais — tendência de baixa. A escada desce.\n\nParece óbvio falado assim. E é. A dificuldade não é entender o conceito — é ter disciplina para só operar a favor da direção que o mercado já escolheu. A maioria das perdas de iniciantes vem de uma única tentação: querer adivinhar quando a tendência vai virar, em vez de surfar a que já existe.\n\nExiste um ditado velho no mercado que vale tatuar: a tendência é sua amiga. Não lute contra ela. Ande com ela.\n\nAs médias móveis ajudam muito nisso. A MMA 9, a MMA 20 e a MMA 200 são linhas que seguem o preço ao longo do tempo — quando o preço está acima delas, o viés é comprador. Quando está abaixo, vendedor.", "loc": "O mercado está sempre indo para algum lugar. Tendência de alta: topos e fundos ascendentes. Tendência de baixa: topos e fundos descendentes. A primeira regra do trader é simples: opere a favor da direção que o mercado já escolheu. A tendência é sua amiga."}, {"id": "n2s2", "titulo": "Pullback — A respirada que vira oportunidade", "txt": "O mercado não sobe em linha reta. Ele sobe, respira, sobe de novo, respira de novo. Essa respirada — esse recuo temporário dentro de uma tendência — tem nome: pullback.\n\nE o pullback é, para muitos traders profissionais, o momento favorito de entrar numa operação.\n\nPensa assim: o mercado está em alta. Você quer comprar. Mas comprar no topo de um movimento é arriscado — e caro. Então você espera. O mercado recua um pouco — e é exatamente nesse recuo que você entra, comprando num preço melhor, com um stop mais próximo e um potencial de ganho maior.\n\nÉ como esperar o ônibus parar para subir, em vez de correr atrás dele em movimento.\n\nNa alta — Throwback: o mercado sobe com força, recua brevemente, você compra no fundo desse recuo esperando a retomada. A entrada é no suporte: uma média móvel, um nível de Fibonacci, o último fundo relevante.\n\nNa baixa — Pullback: o mercado cai, sobe brevemente em repique, você vende no topo esperando a retomada da queda.\n\nPaciência. Esse é o ingrediente ativo do pullback. Você não corre atrás. Você espera o mercado chegar até você.", "loc": "O pullback é o recuo temporário dentro de uma tendência. Na alta, o mercado recua brevemente antes de continuar subindo. A estratégia é comprar nesse recuo — com preço melhor, stop mais próximo e maior potencial de ganho. Paciência é o ingrediente principal."}, {"id": "n2s3", "titulo": "Rompimento — Quando o preço quebra uma barreira", "txt": "Existem regiões no gráfico onde o preço fica travado. Ele sobe até um certo nível e para — isso é uma resistência. Cai até um certo nível e para — isso é um suporte.\n\nPensa numa resistência como um teto. O preço bate, cai, bate de novo, cai de novo. Mas eventualmente — quando há força suficiente — o teto é quebrado. O preço rompe para cima com volume, com energia, com decisão. Isso é um rompimento.\n\nE rompimentos criam movimentos longos. Porque todo mundo que estava apostando que o preço não passaria daquele nível acaba saindo da posição perdida ao mesmo tempo — e isso alimenta ainda mais o movimento.\n\nO rompimento falso — Trap: nem todo rompimento é real. O mercado às vezes fura o nível, atrai compradores animados, e volta imediatamente. Quem comprou fica preso — por isso se chama trap. Rompimento verdadeiro sustenta. Rompimento falso volta depressa, como se o preço estivesse com pressa de sair dali.", "loc": "Resistência é onde o preço para de subir. Suporte é onde para de cair. Quando esses níveis são rompidos com força e volume, o preço tende a continuar na direção do rompimento. Mas atenção ao rompimento falso — o trap — que engana antes de voltar."}, {"id": "n2s4", "titulo": "Gerenciamento de Risco — A única coisa que garante sua sobrevivência", "txt": "Tudo que você aprendeu até aqui — tendência, pullback, rompimento — são ferramentas de entrada. Mas existe algo mais importante do que entrar bem numa operação.\n\nÉ sair bem de uma operação ruim.\n\nO gerenciamento de risco é o conjunto de regras que você define antes de começar a operar — e que você segue mesmo quando sua emoção grita para fazer o contrário. É a diferença entre um trader que dura anos e um que some em semanas.\n\nRisco por operação: nunca arrisque mais de 1% a 2% do seu capital total em uma única operação. Se você tem R$ 10.000, sua perda máxima por trade é de R$ 100 a R$ 200. Perdas pequenas e controladas permitem que você continue no jogo amanhã.\n\nStop Loss — o freio de emergência: antes de entrar em qualquer operação, você define onde vai sair se o mercado ir contra você. Esse nível é o stop loss. Ele é definido antes da entrada. Nunca depois. E nunca é movido para mais longe. Nunca.\n\nRelação risco/retorno: para cada real que você arrisca, busque pelo menos 1,5 a 2 reais de ganho. Com uma relação de 1 para 2, você pode errar mais da metade das operações e ainda ser lucrativo.\n\nStop diário: defina um limite de perda para o dia inteiro. Atingiu? Para. O mercado estará lá amanhã. Você precisa estar também.", "loc": "O gerenciamento de risco é o que separa quem dura de quem some. Nunca arrisque mais de dois por cento do capital por operação. Defina o stop loss antes de entrar — nunca depois. Busque relação de um para dois entre risco e retorno. Defina um limite de perda diário e pare quando atingi-lo."}], "teste": [{"q": "O mercado está em tendência de alta quando:", "ops": ["Os topos e fundos são cada vez mais altos", "O preço sobe sem parar por vários dias", "O volume de negócios aumenta consistentemente"], "r": 0, "exp": "Tendência de alta: máximas e mínimas ascendentes. Cada pausa termina num ponto mais alto que a anterior."}, {"q": "O que é um pullback?", "ops": ["Uma queda forte e irreversível do mercado", "Um recuo temporário dentro de uma tendência que representa oportunidade de entrada", "Uma estratégia exclusiva de traders avançados"], "r": 1, "exp": "Pullback é o recuo temporário dentro de uma tendência. É o momento favorito de entrada dos traders profissionais — melhor preço, stop mais próximo, maior potencial."}, {"q": "Você identificou um rompimento de resistência. O preço rompe e volta para testar a região rompida. O que essa região se torna?", "ops": ["Continua sendo uma resistência", "Vira um suporte — o antigo teto vira o novo piso", "Perde relevância técnica"], "r": 1, "exp": "Após o rompimento, o antigo teto vira o novo piso. Esse retorno para teste — o pullback de rompimento — é uma das entradas de maior probabilidade do mercado."}, {"q": "Sua conta tem R$ 10.000. Seguindo a regra de 1% de risco por operação, qual é sua perda máxima por trade?", "ops": ["R$ 1.000", "R$ 500", "R$ 100"], "r": 2, "exp": "1% de R$ 10.000 = R$ 100. Perdas pequenas e controladas garantem que você continua no jogo amanhã."}, {"q": "O mercado se aproxima do seu stop loss. O que você deve fazer?", "ops": ["Mover o stop para mais longe e dar mais espaço", "Respeitar o stop definido e aceitar a perda controlada", "Adicionar contratos para reduzir o preço médio"], "r": 1, "exp": "O stop definido antes da entrada representa sua análise fria, sem pressão. No momento da pressão, confie no que você planejou — nunca mova o stop para mais longe."}]}, {"id": 3, "titulo": "Técnica Avançada", "subtitulo": "Leitura profunda do mercado", "minimo": 75, "secoes": [{"id": "n3s1", "titulo": "Reversão por Candlestick — O gráfico fala antes do preço se mover", "txt": "Cada vela do gráfico é uma história. Uma história de quinze minutos, de uma hora, de um dia — dependendo do tempo que você está olhando. E como toda história, ela tem um começo, um meio e um fim. Aprender a ler essas histórias é aprender a antecipar o que o mercado está prestes a fazer.\n\nOs candlesticks foram criados por comerciantes de arroz no Japão há mais de trezentos anos. Eles descobriram que o comportamento do preço dentro de um período carregava informação sobre o que viria a seguir. Essa descoberta continua válida hoje.\n\nMartelo: pavio longo abaixo e corpo pequeno no topo. Os vendedores atacaram e foram repelidos pelos compradores. Numa zona de suporte, é sinal de reversão de baixa para alta.\n\nEstrela Cadente: pavio longo acima e corpo pequeno embaixo. Os compradores tentaram empurrar o preço para cima — e foram rejeitados. Numa resistência, sinal de reversão de alta para baixa.\n\nEngolfo: uma vela que engloba completamente o corpo da anterior. O engolfo de alta é verde engolindo vermelha — compradores dominaram. O engolfo de baixa é o contrário.\n\nUma regra que nunca falha: nenhum padrão opera sozinho. O martelo na zona errada não significa nada. O contexto é sempre rei.", "loc": "Os candlesticks revelam a batalha entre compradores e vendedores. O Martelo: pavio longo abaixo, reversão de baixa para alta em suporte. A Estrela Cadente: pavio longo acima, reversão de alta para baixa em resistência. O Engolfo: uma vela que consome a anterior completamente. Sempre confirme com o contexto."}, {"id": "n3s2", "titulo": "Divergência — Quando o preço mente e o indicador fala a verdade", "txt": "Você já viu alguém que parece estar bem, mas algo na expressão entrega que não está? O mercado faz isso o tempo todo. O preço continua subindo, mas por dentro — nos indicadores — a força está acabando. Isso se chama divergência.\n\nO IFR — Índice de Força Relativa — oscila entre zero e cem. O uso mais poderoso não é nos extremos sobrecomprado e sobrevendido. É na divergência.\n\nDivergência de baixa: o preço faz um novo topo mais alto. Mas o IFR faz um topo mais baixo. A força compradora está diminuindo mesmo com o preço subindo. Numa resistência ou no fim de um movimento longo, é um dos avisos mais confiáveis de reversão.\n\nDivergência de alta: o preço faz um novo fundo mais baixo. Mas o IFR faz um fundo mais alto. Os vendedores estão perdendo força. Numa zona de suporte, é o mercado dizendo: o pior pode ter passado.\n\nHonestidade necessária: divergência não é gatilho de entrada. É sinal de alerta. Ela diz que o movimento está enfraquecendo — não que já terminou.", "loc": "Divergência é quando o preço e o IFR se movem em direções opostas. Divergência de baixa: preço faz topo mais alto, IFR faz topo mais baixo — força compradora esgotando. Divergência de alta: preço faz fundo mais baixo, IFR faz fundo mais alto — força vendedora esgotando. É um sinal de alerta, não de entrada imediata."}, {"id": "n3s3", "titulo": "Fibonacci — A matemática que o mercado respeita sem saber", "txt": "Leonardo Fibonacci foi um matemático italiano do século doze que descobriu uma sequência numérica que aparece em todo lugar na natureza — na espiral de um caracol, nos galhos de uma árvore, nas pétalas de uma flor. Séculos depois, traders descobriram que essa mesma sequência aparece nos gráficos financeiros com uma frequência impossível de ignorar.\n\nOs níveis mais usados no day trade são três: trinta e oito vírgula dois por cento, cinquenta por cento e sessenta e um vírgula oito por cento.\n\nComo usar: após um movimento direcional forte, você traça o Fibonacci do início ao fim desse movimento. O sistema marca automaticamente os níveis percentuais. Esses são as zonas onde o mercado frequentemente para, hesita e reage.\n\nO nível de sessenta e um vírgula oito — a razão áurea — é o mais respeitado de todos. O mercado sobe com força, recua, e quando chega nesse nível frequentemente encontra suporte e retoma a alta.\n\nPor que funciona? Milhares de traders olham para esses níveis ao mesmo tempo. Quando todo mundo age num mesmo nível, o nível vira real pela força coletiva. Fibonacci não é magia. É psicologia de massa matematicamente organizada.", "loc": "Fibonacci usa proporções matemáticas para identificar zonas de suporte e resistência. Os níveis de trinta e oito vírgula dois, cinquenta e sessenta e um vírgula oito por cento são os mais respeitados. A razão áurea de sessenta e um vírgula oito é onde o mercado reage com maior frequência."}, {"id": "n3s4", "titulo": "VWAP — O preço que os grandes players respeitam", "txt": "Existe um número que os fundos de investimento, os bancos e as mesas de operação institucionais olham o dia inteiro. Um número que representa o preço médio real do dia — não a média simples, mas a média ponderada pelo volume de negócios. Esse número é o VWAP.\n\nVWAP significa Volume Weighted Average Price. Ele aparece no gráfico como uma linha que começa no preço de abertura e vai se ajustando conforme as negociações acontecem.\n\nOs grandes players institucionais usam o VWAP como referência de execução. Comprar abaixo do VWAP é considerado uma boa execução. Isso cria uma pressão natural que puxa o preço de volta ao VWAP quando ele se afasta demais.\n\nA estratégia do retorno à média: quando o preço se distancia muito do VWAP — especialmente em mercados sem tendência clara — há tendência estatística de retorno. O preço vai até a extremidade, esgota os compradores ou vendedores, e começa a voltar.\n\nEm dias com tendência definida, o VWAP funciona como suporte dinâmico na alta e resistência dinâmica na baixa.", "loc": "O VWAP é o preço médio ponderado pelo volume — a referência dos players institucionais. Quando o preço se afasta muito do VWAP, a força estatística o puxa de volta ao equilíbrio. Em tendência, o VWAP funciona como suporte na alta e resistência na baixa."}, {"id": "n3s5", "titulo": "Stop Loss Completo — Todos os mecanismos de proteção", "txt": "Stop físico: ordem registrada diretamente no servidor da B3. Executa automaticamente mesmo se sua plataforma travar. Nunca opere sem ele.\n\nStop mental: fechar manualmente sem ordem registrada. Para iniciantes, é uma receita para desastre — no momento da pressão, o cérebro fabrica justificativas para não fechar.\n\nTrailing Stop: o stop que anda com você. Se comprou e o mercado sobe, o trailing stop sobe junto. Quando o preço recua, o stop fica fixo no último nível. Você garante parte crescente do lucro sem olhar cada segundo.\n\nBreakeven: quando o preço anda suficientemente a seu favor, você move o stop para o preço de entrada. A partir daí, o pior cenário é empatar. A operação virou de graça.\n\nStop por Volatilidade — ATR: o mercado tem dias calmos e dias agitados. O ATR mede a amplitude média de movimento. Um stop baseado em dois vezes o ATR se adapta ao ritmo do dia — maior quando agitado, menor quando calmo.\n\nStop Temporal: você entrou esperando um movimento rápido. Passaram vinte candles e nada aconteceu. O stop temporal encerra pelo tempo — libera capital e atenção.\n\nSlippage: em dias de notícia forte, o preço pode pular seu stop. Sua ordem é executada num preço pior. Use stop físico com offset adequado.", "loc": "O arsenal completo de stop loss: físico registrado na B3, trailing stop que acompanha o preço, breakeven que elimina o risco, ATR que se adapta à volatilidade do dia, e stop temporal que encerra pelo tempo. Cada um tem seu momento. Mas todos são superiores ao stop mental."}], "teste": [{"q": "Um Martelo aparece no gráfico. Em que contexto ele tem maior validade?", "ops": ["No meio de uma tendência de alta", "Numa zona de suporte relevante após queda consistente", "Qualquer posição tem o mesmo valor"], "r": 1, "exp": "O Martelo em zona de suporte relevante é um dos padrões de reversão mais confiáveis. O contexto define a validade do padrão."}, {"q": "O preço do WIN faz um novo topo mais alto que o anterior. O IFR faz um topo mais baixo. O que isso indica?", "ops": ["O mercado confirma a tendência de alta", "Há uma divergência de baixa — a força compradora está se esgotando", "O IFR está com defeito e deve ser ignorado"], "r": 1, "exp": "Divergência de baixa: preço faz topo mais alto, IFR faz topo mais baixo. A força compradora está diminuindo. É sinal de alerta de possível reversão."}, {"q": "Qual é o nível de Fibonacci mais respeitado pelos traders — a razão áurea?", "ops": ["38,2%", "50%", "61,8%"], "r": 2, "exp": "61,8% é a razão áurea de Fibonacci — o nível mais respeitado. É onde o mercado reage com maior frequência após um movimento direcional."}, {"q": "O VWAP representa:", "ops": ["O preço de fechamento médio dos últimos cinco dias", "O preço médio ponderado pelo volume do dia atual", "A média entre a máxima e a mínima do pregão"], "r": 1, "exp": "VWAP: Volume Weighted Average Price — o preço médio ponderado pelo volume. É a referência dos players institucionais."}, {"q": "Você comprou e o mercado foi a seu favor. Você move o stop para o preço de entrada. Isso se chama:", "ops": ["Trailing Stop", "Breakeven", "Stop por Volatilidade"], "r": 1, "exp": "Breakeven: mover o stop para o preço de entrada elimina o risco financeiro. O pior cenário se torna empatar."}, {"q": "É um dia de decisão de juros nos EUA — mercado muito agitado. Qual stop é mais adequado?", "ops": ["Stop financeiro fixo", "Stop por Volatilidade baseado em ATR", "Stop mental"], "r": 1, "exp": "O stop por ATR se adapta à volatilidade do dia. Em dias agitados, fica maior — protegendo contra o ruído excessivo."}, {"q": "Seu stop estava em 128.000 pontos. Por causa de uma notícia, você foi executado em 127.940. Isso é:", "ops": ["Um erro da corretora que deve ser contestado", "Slippage — execução em preço diferente por falta de liquidez", "Um problema técnico da plataforma"], "r": 1, "exp": "Slippage é a execução em preço diferente do stop por falta de liquidez. Acontece em momentos de alta volatilidade. Use stop físico com offset adequado."}]}, {"id": 4, "titulo": "Mentalidade Profissional", "subtitulo": "O que separa quem dura de quem some", "minimo": 80, "secoes": [{"id": "n4s1", "titulo": "Tape Reading — Sentir o mercado antes de vê-lo", "txt": "Existe um nível de leitura do mercado que vai além dos gráficos, além dos indicadores, além dos padrões de vela. É o nível onde você para de perguntar o que o gráfico está desenhando e começa a perguntar o que as pessoas estão fazendo agora mesmo, neste segundo, com seu dinheiro real.\n\nO Book de Ofertas: uma janela que mostra em tempo real onde os compradores estão posicionados e onde os vendedores estão esperando. Observar o Book revela coisas que nenhum indicador mostra. Uma parede de compras enorme num suporte diz que alguém grande está defendendo aquele preço.\n\nO Times & Trades: o registro de cada negócio executado em tempo real. Quando você vê lotes grandes sendo comprados repetidamente num mesmo nível, alguém está acumulando. Quando lotes grandes aparecem sendo vendidos enquanto o preço ainda sobe, alguém está distribuindo.\n\nA agressão: quem está agredindo o mercado — comprando a qualquer preço — é quem está no controle. Agressão compradora sustentada leva o preço para cima. Quando a agressão muda de lado sem motivo aparente, o tape está avisando antes do gráfico mostrar.\n\nTape Reading leva tempo para desenvolver. Mas começar a olhar para o Book e o Times & Trades desde cedo já treina o olho para perceber quando algo está diferente.", "loc": "Tape Reading é a leitura do fluxo de ordens em tempo real. O Book de Ofertas mostra onde compradores e vendedores estão posicionados. O Times and Trades registra cada negócio executado. A agressão — quem está comprando ou vendendo a qualquer preço — é o que move o mercado."}, {"id": "n4s2", "titulo": "As Três Emoções — Os inimigos que moram dentro de você", "txt": "Você pode dominar todas as estratégias dos níveis anteriores e ainda perder dinheiro consistentemente. Porque o maior adversário do trader não está no mercado. Está dentro da própria cabeça.\n\nGanância: ela não se parece com ganância. Se parece com confiança. Aparece quando você está ganhando e decide aumentar o lote sem setup, quando atinge a meta e fica operando porque o mercado está fácil. Transforma um dia bom em um dia destruído. O remédio: defina a meta antes de começar. Quando atingir, pare.\n\nMedo: tem duas faces. O medo de perder paralisa — você identifica o setup perfeito e não entra. O FOMO — medo de ficar de fora — faz você entrar no topo de movimentos esticados. O remédio: um plano escrito antes do pregão, com setups, entradas, stops e metas.\n\nAversão à Perda: a dor de perder R$ 100 é psicologicamente duas vezes maior que o prazer de ganhar R$ 100. Isso faz traders segurarem posições perdedoras esperando o preço voltar — transformando um stop de R$ 100 em uma perda de R$ 500. Aceitar o stop é um ato de inteligência, não de derrota.", "loc": "Os três inimigos internos do trader: Ganância, que faz operar além do planejado. Medo, que paralisa na entrada certa e precipita na entrada errada. E Aversão à Perda, que faz segurar posições perdedoras além do razoável. Conhecer esses padrões é a primeira linha de defesa."}, {"id": "n4s3", "titulo": "Armadilhas Comportamentais — Reconhecer para não cair", "txt": "Revenge Trading: você tomou um stop e quer recuperar imediatamente, com lote dobrado, sem esperar setup. O mercado não sabe que você quer vingança. Ele continua fazendo o que faz. E agora você está com emoção elevada, lote maior, sem setup. A receita quase certa é uma segunda perda em cima da primeira. Regra: após um stop, pausa obrigatória mínima de cinco minutos.\n\nMover o Stop: o mercado se aproxima do seu stop. A emoção cria uma justificativa para mover o nível para mais longe. Uma perda de cem pontos vira quinhentos. Às vezes mil. O stop definido antes da entrada é sua análise fria — confie nela, não na emoção do momento.\n\nViés de Confirmação: você entrou comprado. O mercado mostra sinais de fraqueza. E automaticamente você passa a prestar atenção só nas análises que confirmam a alta. O remédio: sempre pergunte — o que o mercado precisaria fazer para eu estar errado?\n\nOvertrading: operar compulsivamente sem setup, pela adrenalina de estar no mercado. Dois trades bem selecionados por dia superam vinte trades aleatórios. Defina o número máximo de operações antes do pregão.", "loc": "As quatro armadilhas comportamentais: Revenge Trading — operar com raiva para recuperar perdas. Mover o Stop — alargar o risco sob pressão emocional. Viés de Confirmação — ver só o que valida sua posição. Overtrading — operar por adrenalina sem setup claro. Reconhecê-las pelo nome é o primeiro passo para não cair."}, {"id": "n4s4", "titulo": "Pensamento Probabilístico — A mudança que tudo transforma", "txt": "Existe um momento na trajetória de todo trader consistente em que algo muda. Não é uma nova estratégia. É uma forma diferente de pensar sobre o que está fazendo.\n\nEsse momento é quando ele para de julgar cada operação como certo ou errado — e começa a pensar em probabilidades ao longo de uma série de operações.\n\nUm sistema com 55% de acerto e relação risco/retorno de 1 para 2 é matematicamente lucrativo. Você pode errar quatro operações seguidas — e ainda ser lucrativo no mês.\n\nO trader amador pensa: esse trade tem que dar certo. Eu preciso que dê certo.\n\nO trader profissional pensa: esse trade tem entre quarenta e sessenta por cento de chance de ir a meu favor. Meu risco está definido. Minha saída está definida. Vou executar e aceitar o resultado.\n\nSequências de perda: mesmo o melhor sistema vai gerar três, quatro, cinco perdas seguidas. É inevitável estatisticamente. O trader que entende probabilidade não entra em pânico — revisa se está executando corretamente, e se estiver, continua.\n\nO diário de operações: sem registro, você opera por intuição. Com registro, você gerencia um negócio.", "loc": "O pensamento probabilístico é a mudança que separa amadores de profissionais. Cada trade é um evento dentro de uma amostra de cem. Sequências de perda são estatisticamente inevitáveis — não invalide seu sistema por causa delas. Registre cada operação no diário e tome decisões com dados reais."}, {"id": "n4s5", "titulo": "Rotina e Preparação — O pregão começa antes do pregão", "txt": "Os melhores traders não começam a trabalhar às nove da manhã. Começam muito antes. E terminam depois do fechamento.\n\nA preparação pré-mercado: antes de abrir a plataforma, o trader profissional sabe o que vai procurar. Revisa o gráfico do dia anterior, identifica os níveis relevantes — suportes, resistências, VWAP anterior. Define qual é o cenário mais provável e o que precisaria acontecer para invalidá-lo. Verifica se há notícias econômicas importantes. Escreve o plano do dia.\n\nO corpo importa: o cérebro toma decisões piores privado de sono. Isso não é opinião — é neurociência. Um trader cansado tem reflexos mais lentos, processa informação com menos clareza e tem muito menos resistência emocional. Dormir bem, exercitar, comer adequadamente — tudo impacta as decisões.\n\nO ritual de encerramento: após o pregão, revise cada operação sem se punir — para aprender. Registre no diário. Identifique o que funcionou e o que não funcionou.\n\nA pausa estratégica: após uma sequência ruim de três ou quatro dias, considere uma pausa deliberada. Voltar descansado e com perspectiva vale muito mais do que insistir no vermelho por teimosia.\n\nO que separa quem dura de quem some não é talento nem sorte. É consistência. É aparecer todo dia com o mesmo processo, a mesma disciplina, a mesma disposição de aprender. E é exatamente isso que você está fazendo agora.", "loc": "A preparação pré-mercado define a qualidade do pregão. Revise os níveis relevantes, defina o cenário e escreva o plano antes de abrir a plataforma. O corpo importa — sono e exercício impactam decisões financeiras diretamente. Após o pregão, revise e registre. A consistência de processo é o que separa quem dura."}], "teste": [{"q": "O Tape Reading analisa principalmente:", "ops": ["Padrões de candlestick no gráfico", "O Book de Ofertas e Times & Trades em tempo real", "Indicadores técnicos como IFR e Médias"], "r": 1, "exp": "Tape Reading é a leitura do fluxo de ordens — Book de Ofertas e Times & Trades — em tempo real. Vai além do gráfico."}, {"q": "Você percebe lotes grandes sendo vendidos enquanto o preço ainda sobe. O que isso pode indicar?", "ops": ["Confirmação da tendência de alta", "Distribuição — players grandes vendendo para quem está animado com a alta", "Um erro de exibição da plataforma"], "r": 1, "exp": "Vender enquanto o preço ainda sobe é distribuição — os grandes players saindo da posição entregando para os compradores entusiastas."}, {"q": "Qual das situações descreve melhor a Ganância no trading?", "ops": ["Entrar numa operação sem stop loss", "Atingir a meta do dia e continuar operando com lote maior porque está fácil", "Operar com lote reduzido em dias de alta volatilidade"], "r": 1, "exp": "A ganância frequentemente se parece com confiança. Continuar operando após atingir a meta — aumentando a exposição sem novo setup — é seu sintoma mais comum."}, {"q": "Você tomou um stop. O impulso imediato é entrar com lote dobrado para recuperar. Isso é:", "ops": ["Uma estratégia válida de recuperação", "Revenge trading — operar com emoção elevada sem setup claro", "Pensamento probabilístico aplicado"], "r": 1, "exp": "Revenge trading: operar com raiva para recuperar perdas imediatamente. Quase sempre resulta em segunda e terceira perda. Regra: pausa mínima de cinco minutos após todo stop."}, {"q": "Um sistema com 50% de acerto e relação risco/retorno de 1 para 2. Após 100 operações:", "ops": ["É lucrativo matematicamente", "Empata — cinquenta ganhos e cinquenta perdas se cancelam", "É deficitário — errar metade é demais"], "r": 0, "exp": "Com relação 1:2, cada ganho compensa duas perdas. Com 50 ganhos e 50 perdas: 50×2 - 50×1 = +50 unidades. Matematicamente lucrativo."}, {"q": "Você entrou comprado e o mercado mostra fraqueza. Automaticamente você busca só análises que confirmam a alta. Isso é:", "ops": ["Viés de Confirmação", "Pensamento Probabilístico", "Tape Reading"], "r": 0, "exp": "Viés de Confirmação: o cérebro filtra informações para validar a decisão já tomada. O remédio: pergunte sempre o que o mercado precisaria fazer para você estar errado."}, {"q": "A função principal do diário de operações é:", "ops": ["Registrar ganhos para motivação", "Gerar dados reais sobre o desempenho do sistema para decisão objetiva", "Documentar para fins fiscais"], "r": 1, "exp": "Com dados reais de cem operações, você conhece sua taxa de acerto, relação risco/retorno, horários de melhor performance. Sem registro, você opera por intuição."}, {"q": "O sono e o exercício físico impactam o trading porque:", "ops": ["São hábitos saudáveis mas sem relação direta com finanças", "Afetam diretamente a qualidade das decisões, resistência emocional e velocidade de processamento", "Importam apenas para quem opera por mais de quatro horas"], "r": 1, "exp": "Neurociência comprova: o cérebro privado de sono processa informação mais lentamente e tem menor resistência emocional. Operar cansado é operar com desvantagem."}, {"q": "Após uma sequência de quatro perdas seguidas, um trader consistente deve:", "ops": ["Dobrar o lote para recuperar mais rápido", "Revisar se está executando o sistema corretamente e continuar se estiver", "Abandonar o sistema e buscar um novo"], "r": 1, "exp": "Sequências de perda são estatisticamente inevitáveis em qualquer sistema. Revise a execução — não abandone o sistema por variância natural."}, {"q": "O que realmente separa os traders que constroem carreiras longas dos que somem em meses?", "ops": ["Descobrir setups secretos que a maioria não conhece", "Ter capital inicial muito maior", "Consistência de processo, disciplina emocional e disposição de aprender continuamente"], "r": 2, "exp": "Não é talento nem capital. É aparecer todo dia com o mesmo processo, aceitar os resultados com equanimidade e continuar aprendendo. Consistência supera genialidade no longo prazo."}]}];
+const PROTO={"DARKSYNTH": {"nome": "DARKSYNTH_AMBAR", "b1": "[SYSTEM_BOOT: DARKSYNTH_AMBAR_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_BUSS_COMPRESSOR]\n[TAPE_DRIVE: 15_IPS_HEAVY_SATURATION_ON]\n[DYNAMIC_RANGE: TIGHT_PUNCHY_GLUE_COMPRESSION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[STEREO_FIELD: ULTRA_WIDE_SIDECHAIN_EXPANSION]\n[OVERSAMPLING: 4X_HIGH_PRECISION]\n[TEXTURE: DARKSYNTH_ANALOG_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_DARK]", "b2": "Dark synth, 1980s retro-futurism, pulsing analog bassline, cinematic suspense, eerie lead synths, gated reverb on drums, vintage hardware style, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "INDUSTRIAL": {"nome": "INDUSTRIAL_AMBAR", "b1": "[SYSTEM_BOOT: INDUSTRIAL_AMBAR_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_BUSS_COMPRESSOR]\n[TAPE_DRIVE: 30_IPS_AGGRESSIVE_SATURATION_ON]\n[DYNAMIC_RANGE: HEAVY_PUNCHY_GLUE_COMPRESSION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[STEREO_FIELD: PHASE_LINEAR_EXPANSION]\n[OVERSAMPLING: 4X_HIGH_PRECISION]\n[TEXTURE: INDUSTRIAL_ANALOG_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_IND]", "b2": "Industrial rock, mechanical rhythms, aggressive SSL bus compression, metallic percussion, overdriven analog synths, gritty raw power, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "CYBERPUNK": {"nome": "CYBERPUNK_AMBAR", "b1": "[SYSTEM_BOOT: CYBERPUNK_AMBAR_V1]\n[SIGNAL_PATH: SSL_4000G_PREAMP_TO_TAPE_SATURATION]\n[TAPE_DRIVE: 15_IPS_HEAVY_SATURATION_ON]\n[DYNAMIC_RANGE: MASSIVE_SSL_BUSS_COMPRESSION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[STEREO_FIELD: ULTRA_WIDE_SIDECHAIN_EXPANSION]\n[OVERSAMPLING: 4X_HIGH_PRECISION]\n[TEXTURE: CYBERPUNK_ANALOG_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_CYBER]", "b2": "Cyberpunk, dark synth, heavy distorted bass, sub-bass 40Hz, neon atmosphere, aggressive punchy drums, analog tape saturation, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "STREET_VORTEX": {"nome": "STREET_VORTEX_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_STREET_VORTEX_V1]\n[SIGNAL_PATH: ANALOG_SSL_4000G_BUSS | SIDECHAIN_COMPRESSION_ACTIVE]\n[TAPE_DRIVE: STUDER_A800_15_IPS_SATURATION_ON]\n[PERFORMANCE_MODE: STREET_VORTEX_TRIO | DUAL_MC_FLOW | DJ_SAMPLER_MASTER]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[EXECUTE: DJ_HYBRID_PRINT_V1]", "b2": "Street vortex hip hop, dual MC flow, live DJ scratch, analog sampler glitches, boom bap trap hybrid, heavy 808 bass, vinyl texture, urban soul, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "ALT_ROCK": {"nome": "ALTERNATIVE_ROCK_BENDS_AMBAR", "b1": "[SYSTEM_BOOT: ALTERNATIVE_ROCK_BENDS_AMBAR_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_BUSS_COMPRESSOR]\n[TAPE_DRIVE: 15_IPS_HEAVY_SATURATION_ON]\n[DYNAMIC_RANGE: VINTAGE_BRITISH_GLUE_COMPRESSION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[STEREO_FIELD: ULTRA_WIDE_SIDECHAIN_EXPANSION]\n[TEXTURE: ALTERNATIVE_ROCK_ANALOG_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_ROCK]", "b2": "Alternative rock, 1990s British indie, melancholic male vocals, clean acoustic guitar, sudden explosive distorted guitar bursts, modulated wall of sound, analog tape saturation, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "ROCK_BROWN": {"nome": "ROCK_BROWN_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_ROCK_BROWN_V1]\n[SIGNAL_PATH: MARSHALL_PLEXI_TO_NEVE_1073_PREAMP]\n[VOLTAGE_SAG: MARSHALL_PLEXI_VARIAC_VOLTAGE_SAG]\n[TAPE_DRIVE: STUDER_A800_15_IPS_ANALOG_GLUE]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[TEXTURE: WARM_ANALOG_ESTUDIO_PLA]\n[EXECUTE: MASTER_PRINT_BROWN_SOUND_V1]", "b2": "Hard rock mastered, brown sound, Marshall Plexi Variac voltage sag, 4x12 Celestion Greenback, spongy valve saturation, mid-range bite, visceral bass punch, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "FUNK": {"nome": "FUNK_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_FUNK_V1]\n[SIGNAL_PATH: ANALOG_SSL_4000G_BUSS]\n[TAPE_DRIVE: 30_IPS_SATURATION_ON]\n[DYNAMIC_RANGE: SQUASH_COMPRESSION_ATTACK]\n[LOW_END_FOCUS: SUB_BASS_PRESSURE_MAX]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[VOCAL_POSITION: FRONT_IN_YOUR_FACE]\n[TEXTURE: STREET_ANALOG_PLA_VIBE]\n[EXECUTE: FUNK_PRINT_V1]", "b2": "Funk groove, heavy sub bass, punchy 808, sharp transients, front vocals, club tone, SSL 4000G, tape saturation, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "REGGAE": {"nome": "REGGAE_NATIRUTS_AMBAR", "b1": "[SYSTEM_BOOT: REGGAE_NATIRUTS_AMBAR_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_BUSS_COMPRESSOR]\n[TAPE_DRIVE: 15_IPS_HEAVY_SATURATION_ON]\n[DYNAMIC_RANGE: SMOOTH_ACOUSTIC_GLUE_COMPRESSION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[STEREO_FIELD: NATURAL_ROOM_EXPANSION]\n[TEXTURE: REGGAE_BRAZILIAN_ACOUSTIC_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_REGGAE]", "b2": "Brazilian reggae, roots reggae pop, acoustic nylon guitar, melodic warm bassline, brass section, smooth organ bubble, one-drop drums, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "PROGRESSIVE": {"nome": "PROGRESSIVE_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_PROGRESSIVE_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_BUSS]\n[TAPE_DRIVE: STUDER_A800_15_IPS_ANALOG_WARMTH]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[SYNTH_TEXTURE: ANALOG_MOOG_LAYER_TEXTURE]\n[EXECUTE: MASTER_PRINT_PROGRESSIVE_LEGACY_V1]", "b2": "Progressive rock, 70s space rock, Pink Floyd style, ethereal synthesizers, analog BBD delay, rich plate reverb, deep atmospheric texture, guitar space echoes, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "BLUES": {"nome": "BLUES_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_BLUES_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[VOCAL_POSITION: FORWARD_CENTER_DETACHED_RAW]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: ELECTRIC_GUITAR_VALVE_AMP | HARMONICA | UPRIGHT_BASS | DRUMS]\n[EXECUTE: BLUES_PRINT_V1]", "b2": "Blues session, electric guitar valve amp, harmonica, upright bass, organic shuffle drums, raw vocals, virtuoso performance, rich harmonic sustain, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "SESSION": {"nome": "SESSION_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_SESSION_V5]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_BUSS]\n[TAPE_DRIVE: STUDER_A800_15_IPS_ORGANIC]\n[BASS_ENGINEERING: VISCERAL_HARMONIC_GROWL_MAIA_STYLE]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[SESSION_HYBRID: ELECTRIC_AMP_AND_ACOUSTIC_WOOD_TEXTURES]\n[EXECUTE: MASTER_PRINT_SESSION_V5]", "b2": "Closed studio session, real instrument resonance, visceral bass foundation, electric amp textures, acoustic wood physics, human performance, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "DJ_FUSION": {"nome": "DJ_FUSION_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_FUSION]\n[SIGNAL_PATH: PIONEER_V10_PREAMP_TO_SSL_BUSS]\n[TAPE_DRIVE: 30_IPS_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[TEXTURE: FUSION_ANALOG_INTELLIGENCE]\n[EXECUTE: FUSION_MASTER_PRINT_V1]", "b2": "Professional mastered, turntablism, scratch performance, stem triggering, vocal chops, glitch, Pioneer DJM-V10 tone, analog tape saturation, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "DJ_REMIX": {"nome": "DJ_REMIX_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_DJ_MASTER]\n[SIGNAL_PATH: PIONEER_V10_PREAMP_TO_SSL_BUSS]\n[TAPE_DRIVE: 30_IPS_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[SCRATCH_EMULATION: ANALOG_VINYL_PHYSICS]\n[EXECUTE: DJ_MASTER_PRINT_V2]", "b2": "Turntablism, scratch performance, Pioneer DJM-V10 tone, vinyl texture, DVS precision, analog tape saturation, punchy dancefloor, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "FLOID": {"nome": "FLOID_AMBAR", "b1": "[SYSTEM_BOOT: FLOID_AMBAR_V1]\n[SIGNAL_PATH: SSL_4000G_PREAMP_TO_DOLBY_ATMOS_ENCODER]\n[TAPE_DRIVE: 30_IPS_STUDER_SOLID_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[TEXTURE: PROGRESSIVE_ROCK_ANALOG_INTELLIGENCE]\n[EXECUTE: MASTER_PRINT_AMBAR_DOLBY_FLOID_SURROUND]", "b2": "High-fidelity British art rock, 1994 studio peak production, clean authoritative male vocals, talk box, lush modulated lap steel guitars, rich chorus, deep ambient reverb, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "POP": {"nome": "POP_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_POP_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_GLOSS_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[ARRANGEMENT_ENGINE: SELECT_BEST_POP_TEXTURE_MATCH]\n[EXECUTE: POP_PRINT_V1]", "b2": "Pop session, acoustic piano, electric guitar, tight organic drums, airy vocals, polished radio sound, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "JAZZ": {"nome": "JAZZ_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_JAZZ_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[VOCAL_POSITION: FORWARD_CENTER_DETACHED_INTIMATE]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: GRAND_PIANO | UPRIGHT_BASS | JAZZ_DRUMS | SAXOPHONE]\n[EXECUTE: JAZZ_PRINT_V1]", "b2": "Jazz session, grand piano, upright bass, jazz drums, virtuoso performance, intimate vocals, organic swing feel, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "BOSSA": {"nome": "BOSSA_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_BOSSA_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[VOCAL_POSITION: FORWARD_CENTER_DETACHED_INTIMATE]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: NYLON_STRING_GUITAR | BRUSHES | PIANO | UPRIGHT_BASS]\n[EXECUTE: BOSSA_PRINT_V1]", "b2": "Bossa Nova session, premium nylon string guitar, brushes percussion, upright bass, intimate vocals, organic textures, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "ACOUSTIC": {"nome": "ACOUSTIC_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_ACOUSTIC_V10]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[RESONANCE: HIGH_END_ACOUSTIC_RESONANCE | BRIGHT_WOOD_TEXTURE]\n[EXECUTE: ORGANIC_ACOUSTIC_PRINT_V1]", "b2": "Acoustic session, premium acoustic instruments, virtuoso performance, intimate vocals, organic percussion, bright wood texture, SSL 4000G, Neve 1073, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "LOFI": {"nome": "LOFI_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_LOFI_V1]\n[SIGNAL_PATH: VINTAGE_TUBE_PREAMP_TO_SSL_4000G]\n[TAPE_DRIVE: STUDER_A800_7.5_IPS_LOFI_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[RESONANCE: VINYL_CRACKLE_AND_TAPE_HISS]\n[EXECUTE: MASTER_PRINT_LOFI_AMBAR_V1]", "b2": "Lo-fi hip hop, dusty vinyl texture, tape hiss, warm valve saturation, intimate vocals, chill beats, analog console tone, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "ASTRAL": {"nome": "ASTRAL_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_ASTRAL_VOYAGE_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_BUSS]\n[TAPE_DRIVE: STUDER_A800_15_IPS_ANALOG_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[SYNTH_TEXTURE: ANALOG_PAD_LAYER_EVOLUTION]\n[EXECUTE: MASTER_PRINT_ASTRAL_VOYAGE_LEGACY]", "b2": "Slow new age, astral voyage style, meditative synthesizer soundscapes, ethereal analog pads, spiritual celestial atmosphere, organic ritual percussion, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "SINF": {"nome": "SINFONICA_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_SYMPHONIC_V3]\n[SIGNAL_PATH: VINTAGE_DECCA_TREE_MICS_TO_NEVE_CLASS_A_PREAMPS]\n[TAPE_DRIVE: STUDER_A800_30_IPS_MASTER_PRINT]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[ORCHESTRATION: CINEMATIC_SYMPHONIC_ARRANGEMENT]\n[EXECUTE: MASTER_PRINT_SYMPHONIC_GOLD_V3]", "b2": "Symphonic orchestra, full cinematic philharmonic, epic majestic brass, rich dramatic strings, deep orchestral timpani, master conductor performance, pristine studio recording, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "GOSPEL": {"nome": "GOSPEL_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_GOSPEL_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: ACOUSTIC_PIANO | HAMMOND_ORGAN | ACOUSTIC_DRUMS | BASS]\n[EXECUTE: GOSPEL_PRINT_V1]", "b2": "Gospel session, premium acoustic piano, Hammond organ, organic acoustic drums, powerful vocals, virtuoso performance, rich dynamics, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "PANTANAL": {"nome": "PANTANAL_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_PANTANAL_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_BUSS]\n[TAPE_DRIVE: STUDER_A800_15_IPS_ORGANIC_WARMTH]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENTAL_FOCUS: HANDCRAFTED_10_STRING_FOLK_LUTE_CEBOLAO | GRAND_PIANO]\n[EXECUTE: MASTER_PRINT_REGIONAL_LEGACY_V1]", "b2": "Brazilian folk-classical fusion, intricate hand-built 10-string folk lute, Cebolão tuning, wood-resonant acoustic, orchestral grand piano, expansive natural atmosphere, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "RCAM": {"nome": "RCAM_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_MASTERING]\n[SIGNAL_PATH: ANALOG_SSL_4000G_BUSS]\n[TAPE_DRIVE: 30_IPS_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[VOCAL_LOGIC: EXPRESSIVE_MALE_AGED_55_LOW_TESSITURA_NASAL_WARMTH]\n[EXECUTE: MASTER_PRINT_FINAL_V2]", "b2": "1970s Brazilian orchestral pop ballad, live studio orchestra, strings brass woodwinds, expressive low-register male vocal, heavy analog tape drive, nasal warmth, deep rubato, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "SAMBA": {"nome": "SAMBA_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_SAMBA_V10]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: PANDEIRO | SURDO | CAVAQUINHO | TAMBORIM]\n[EXECUTE: SAMBA_PRINT_V1]", "b2": "Samba session, premium acoustic instruments, virtuoso performance, organic Brazilian percussion, pandeiro, surdo, cavaquinho, tamborim, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "SERTANEJO": {"nome": "SERTANEJO_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_SERTANEJO_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_BUSS]\n[TAPE_DRIVE: STUDER_A800_15_IPS_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[ACOUSTIC_ENGINE: BRIGHT_STEEL_GUITAR_RESONANCE | ACCORDION_MID_PRESENCE]\n[EXECUTE: MASTER_PRINT_SERTANEJO_V1]", "b2": "Sertanejo groove, bright steel guitars, accordion presence, duo vocal harmony, studio live performance, Neve 1073, SSL 4000G, Studer A800, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "CALYPSO": {"nome": "CALYPSO_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_CALYPSO_V1]\n[SIGNAL_PATH: ANALOG_SSL_4000G_BUSS_TO_NEVE_1073]\n[TAPE_DRIVE: STUDER_A800_30_IPS_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[GUITAR_ENGINE: CHIMBINHA_STYLE_MELODIC_SOLOS]\n[EXECUTE: COMPOSE_PRINT_FINAL_V1]", "b2": "Brazilian brega pop calypso, lambada groove, fast syncopated electric guitar solos, Chimbinha style, driving danceable bassline, powerful expressive female vocals, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "COUNTRY": {"nome": "COUNTRY_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_COUNTRY_V1]\n[SIGNAL_PATH: NEVE_1073_PREAMP_TO_SSL_4000G_VCA]\n[TAPE_DRIVE: STUDER_A800_15_IPS_WARM_SATURATION]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[INSTRUMENT_SELECTION: STEEL_STRING_GUITAR | TELECASTER_TWANG | FIDDLE | UPRIGHT_BASS]\n[EXECUTE: COUNTRY_PRINT_V1]", "b2": "Country session, steel string guitar, Telecaster twang, fiddle, upright bass, organic drums, clear vocals, authentic twang, Neve 1073, SSL 4000G, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "DJ_HIBRIDY": {"nome": "DJ_HIBRIDY_AMBAR", "b1": "[SYSTEM_BOOT: CONSOLE_AMBAR_DJ_HYBRID]\n[SIGNAL_PATH: PIONEER_V10_PREAMP_TO_SSL_BUSS]\n[TAPE_DRIVE: 30_IPS_SATURATION_ON]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[TEXTURE: HYBRID_STEM_MANIPULATION]\n[EXECUTE: DJ_HYBRID_PRINT_V1]", "b2": "Hybrid DJ performance, stem triggering, vocal chops, guitar solo manipulation, glitch textures, Pioneer DJM-V10 tone, warm dynamics, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}, "DOLBY_PLA": {"nome": "DOLBY_PLA", "b1": "[GLOBAL_BIOS_SETUP]\n[AUDIO_ENGINE:96KHZ]\n[CONSOLE_EMULATION:SSL4000G_BUS_DRIVE]\n[PREAMP_EMULATION:NEVE1073]\n[TAPE_SATURATION:STUDER_A800_30IPS]\n[DOLBY_ATMOS_ENCODER:3D_CINEMATIC]\n[SPATIAL_MATRIX:3D_PAN]\n[AUDIO_ENGINE:96KHZ]\n[LOUDNESS_TARGET:-24_LUFS_DOLBY_ATMOS_STANDARD]\n[PEAK_LIMITER:-1.0_DBTP_BRICKWALL]\n[SPATIAL_MATRIX:3D_PAN]\n[ACOUSTIC_ENVIRONMENT:STUDIO_ISOLATION]\n[EXECUTE: DOLBY_PRINT_V1]", "b2": "96kHz audio engine, SSL4000G bus drive, Neve 1073 preamps, Studer A800 30ips tape, spatial 3D pan matrix, studio isolation, dry acoustics, human feel micro timing, Dolby Atmos 3D Cinematic, Spatial Audio 3D Pan, 96kHz Audio Engine, -24 LUFS Integrated, -1.0 dBTP True Peak"}};
+const TOPICOS=[{"id": "t01", "nome": "O que é Day Trade", "nivel": 1, "tema": "o que é day trade, operações intraday, encerrar posições no mesmo dia, mercado financeiro para iniciantes", "proto": {"agressivo": "STREET_VORTEX", "moderado": "POP", "conservador": "BOSSA"}}, {"id": "t02", "nome": "Mini Índice — WIN", "nivel": 1, "tema": "Mini Índice WIN, Ibovespa, contrato futuro, pontos valem vinte centavos, volatilidade", "proto": {"agressivo": "CYBERPUNK", "moderado": "SESSION", "conservador": "ACOUSTIC"}}, {"id": "t03", "nome": "Mini Dólar — WDO", "nivel": 1, "tema": "Mini Dólar WDO, câmbio, dólar americano, dez reais por ponto, suporte e resistência cambial", "proto": {"agressivo": "INDUSTRIAL", "moderado": "BLUES", "conservador": "JAZZ"}}, {"id": "t04", "nome": "Alavancagem e Margem", "nivel": 1, "tema": "alavancagem, margem de garantia, capital ampliado, risco de perda, responsabilidade financeira", "proto": {"agressivo": "DARKSYNTH", "moderado": "DJ_FUSION", "conservador": "LOFI"}}, {"id": "t05", "nome": "Tendência — Trend Following", "nivel": 2, "tema": "tendência de alta e baixa, médias móveis, operar a favor do mercado, a tendência é sua amiga", "proto": {"agressivo": "ROCK_BROWN", "moderado": "PROGRESSIVE", "conservador": "SINF"}}, {"id": "t06", "nome": "Pullback e Throwback", "nivel": 2, "tema": "pullback, throwback, recuo temporário na tendência, entrada com melhor risco retorno, paciência", "proto": {"agressivo": "ALT_ROCK", "moderado": "BLUES", "conservador": "BOSSA"}}, {"id": "t07", "nome": "Rompimento — Breakout", "nivel": 2, "tema": "rompimento de suporte e resistência, breakout, volume, força direcional, momentum", "proto": {"agressivo": "INDUSTRIAL", "moderado": "SESSION", "conservador": "GOSPEL"}}, {"id": "t08", "nome": "Rompimento Falso — Trap", "nivel": 2, "tema": "rompimento falso, trap, armadilha de mercado, liquidez falsa, reversão contra o rompimento", "proto": {"agressivo": "CYBERPUNK", "moderado": "DJ_REMIX", "conservador": "ASTRAL"}}, {"id": "t09", "nome": "Reversão — Candlestick", "nivel": 3, "tema": "padrões de candlestick, martelo, estrela cadente, engolfo, reversão de tendência, confirmação", "proto": {"agressivo": "DARKSYNTH", "moderado": "FLOID", "conservador": "PANTANAL"}}, {"id": "t10", "nome": "Divergência de Osciladores", "nivel": 3, "tema": "divergência, IFR RSI, esgotamento de movimento, sinal de alerta, força vs preço", "proto": {"agressivo": "ALT_ROCK", "moderado": "PROGRESSIVE", "conservador": "JAZZ"}}, {"id": "t11", "nome": "Fibonacci — Retrações", "nivel": 3, "tema": "Fibonacci, razão áurea, 61,8 por cento, zonas de reação, psicologia de massa matematicamente organizada", "proto": {"agressivo": "PROGRESSIVE", "moderado": "REGGAE", "conservador": "SINF"}}, {"id": "t12", "nome": "VWAP — Retorno à Média", "nivel": 3, "tema": "VWAP, preço médio ponderado por volume, referência institucional, retorno ao equilíbrio", "proto": {"agressivo": "FUNK", "moderado": "SESSION", "conservador": "BOSSA"}}, {"id": "t13", "nome": "Tape Reading — Fluxo de Ordens", "nivel": 3, "tema": "tape reading, book de ofertas, times and trades, agressão compradora e vendedora, fluxo institucional", "proto": {"agressivo": "STREET_VORTEX", "moderado": "DJ_FUSION", "conservador": "RCAM"}}, {"id": "t14", "nome": "Stop Loss — Filosofia e Tipos", "nivel": 3, "tema": "stop loss físico, stop mental, disciplina, proteger capital, sair bem da operação ruim", "proto": {"agressivo": "INDUSTRIAL", "moderado": "BLUES", "conservador": "GOSPEL"}}, {"id": "t15", "nome": "Trailing Stop — Stop Móvel", "nivel": 3, "tema": "trailing stop, stop que acompanha o preço, garantir lucro crescente, não sair antes do fim", "proto": {"agressivo": "ROCK_BROWN", "moderado": "PROGRESSIVE", "conservador": "SAMBA"}}, {"id": "t16", "nome": "Breakeven — Zero a Zero", "nivel": 3, "tema": "breakeven, mover stop para entrada, eliminar risco da operação, proteção sem custo", "proto": {"agressivo": "DARKSYNTH", "moderado": "REGGAE", "conservador": "LOFI"}}, {"id": "t17", "nome": "Slippage — O Pulo do Stop", "nivel": 3, "tema": "slippage, pulo de stop, falta de liquidez, notícias econômicas, offset de proteção", "proto": {"agressivo": "CYBERPUNK", "moderado": "DJ_REMIX", "conservador": "ACOUSTIC"}}, {"id": "t18", "nome": "Gerenciamento de Risco", "nivel": 2, "tema": "gerenciamento de risco, um por cento por operação, relação risco retorno, stop diário, meta diária", "proto": {"agressivo": "REGGAE", "moderado": "REGGAE", "conservador": "JAZZ"}}, {"id": "t19", "nome": "As Três Emoções do Trader", "nivel": 4, "tema": "ganância, medo, FOMO, aversão à perda, inimigos internos do trader, psicologia financeira", "proto": {"agressivo": "ALT_ROCK", "moderado": "BLUES", "conservador": "RCAM"}}, {"id": "t20", "nome": "Revenge Trading e Armadilhas", "nivel": 4, "tema": "revenge trading, mover stop, viés de confirmação, overtrading, armadilhas comportamentais", "proto": {"agressivo": "STREET_VORTEX", "moderado": "DJ_REMIX", "conservador": "LOFI"}}, {"id": "t21", "nome": "Pensamento Probabilístico", "nivel": 4, "tema": "pensamento probabilístico, taxa de acerto, expectativa matemática positiva, série de operações, diário", "proto": {"agressivo": "PROGRESSIVE", "moderado": "SESSION", "conservador": "SINF"}}, {"id": "t22", "nome": "Rotina e Preparação", "nivel": 4, "tema": "rotina do trader, preparação pré-mercado, sono, exercício, diário de operações, pausa estratégica", "proto": {"agressivo": "SESSION", "moderado": "POP", "conservador": "GOSPEL"}}, {"id": "t23", "nome": "Diário do Trader — Sua Reflexão", "nivel": 4, "tema": "diário de trade, reflexão sobre o dia operado, lições aprendidas, emoções sentidas, evolução pessoal", "proto": {"agressivo": "FUNK", "moderado": "FLOID", "conservador": "BOSSA"}}];
+
+let perfil=localStorage.getItem("sp_dt_perfil")||"";
+let progrD=JSON.parse(localStorage.getItem("sp_dt_prog")||"{}");
+const aud=document.getElementById("main-audio");
+let curAudUrl=null;
+
+// ====== ONBOARDING ======
+function selPerfil(p,el){
+  perfil=p;document.querySelectorAll(".ob-card").forEach(c=>c.classList.remove("sel"));
+  el.classList.add("sel");document.getElementById("ob-start").classList.add("rdy");
+}
+function iniciar(){
+  if(!perfil)return;
+  localStorage.setItem("sp_dt_perfil",perfil);
+  document.getElementById("onboard").style.display="none";
+  document.getElementById("hdr-perfil").style.display="";
+  const nomes={agressivo:"Agressivo / Self-Performance",moderado:"Moderado",conservador:"Conservador"};
+  document.getElementById("hdr-perfil").textContent="Perfil: "+nomes[perfil];
+  initApp();
+  NIVEIS.forEach(n=>startTest(n.id));
+}
+
+// ====== INIT ======
+function initApp(){
+  updKey();renderProg();renderNiveis();renderMusSel();
+  rsCanvas();nextScen();initDB();
+  document.getElementById("dna-d").textContent=JSON.stringify({NIVEIS,PROTO,TOPICOS},null,2);
+  if(perfil){
+    document.getElementById("hdr-perfil").style.display="";
+    const nomes={agressivo:"Agressivo / Self-Performance",moderado:"Moderado",conservador:"Conservador"};
+    document.getElementById("hdr-perfil").textContent="Perfil: "+nomes[perfil];
+  }
+  document.getElementById("api-inp").addEventListener("keydown",e=>{if(e.key==="Enter")saveKey();});
+  window.addEventListener("resize",()=>{rsCanvas();if(curScen)rdraw(gAns);});
+  aud.addEventListener("play",()=>document.getElementById("btn-fab").textContent="⏸");
+  aud.addEventListener("pause",()=>document.getElementById("btn-fab").textContent="▶");
+  aud.addEventListener("ended",()=>document.getElementById("btn-fab").textContent="▶");
+  aud.addEventListener("timeupdate",()=>{
+    if(aud.duration){
+      document.getElementById("pb").style.width=(aud.currentTime/aud.duration*100).toFixed(1)+"%";
+      const m=Math.floor(aud.currentTime/60),s=Math.floor(aud.currentTime%60).toString().padStart(2,"0");
+      document.getElementById("aud-time").textContent=m+":"+s;
+    }
+  });
+}
+
+// ====== API KEY ======
+function saveKey(){const v=document.getElementById("api-inp").value.trim();if(!v)return;localStorage.setItem("sp_dt_k",v);document.getElementById("api-inp").value="";updKey();}
+function getKey(){return localStorage.getItem("sp_dt_k")||"";}
+function updKey(){const k=getKey(),el=document.getElementById("api-st");el.textContent=k?"✓ Ativa":"Não configurada";el.className=k?"api-ok":"";}
+
+// ====== TTS ======
+function pcmToWav(b64){const bin=atob(b64),len=bin.length,bytes=new Uint8Array(len);for(let i=0;i<len;i++)bytes[i]=bin.charCodeAt(i);const buf=new ArrayBuffer(44+len),v=new DataView(buf),u=new Uint8Array(buf),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};ws(0,"RIFF");v.setUint32(4,36+len,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len,true);u.set(bytes,44);return new Blob([buf],{type:"audio/wav"});}
+async function playNar(txt){const k=getKey();if(!k){fbTTS(txt);return;}const fab=document.getElementById("btn-fab");fab.classList.add("spin");fab.textContent="⏳";try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key="+k,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});if(!r.ok)throw new Error("TTS "+r.status);const d=await r.json();const pt=d?.candidates?.[0]?.content?.parts?.[0]?.inlineData;if(!pt)throw new Error("no audio");if(curAudUrl)URL.revokeObjectURL(curAudUrl);const blob=pcmToWav(pt.data);curAudUrl=URL.createObjectURL(blob);aud.src=curAudUrl;aud.play();document.getElementById("aud-bar").classList.add("on");}catch(e){fbTTS(txt);}finally{fab.classList.remove("spin");fab.textContent=aud.paused?"▶":"⏸";}}
+function fbTTS(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=0.92;speechSynthesis.speak(u);}
+function seekAud(e){if(!aud.duration)return;aud.currentTime=(e.offsetX/e.currentTarget.offsetWidth)*aud.duration;}
+function fabAct(){if(!aud.paused){aud.pause();document.getElementById("btn-fab").textContent="▶";return;}if(aud.src){aud.play();document.getElementById("btn-fab").textContent="⏸";return;}if(NIVEIS[0]?.secoes?.[0])playNar(NIVEIS[0].secoes[0].loc);}
+
+// ====== NAVIGATION ======
+function showTab(t,btn){document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));document.querySelectorAll(".nav-tab").forEach(b=>b.classList.remove("active"));document.getElementById("tab-"+t).classList.add("active");if(btn)btn.classList.add("active");if(t==="game"){rsCanvas();if(curScen)rdraw(gAns);};}
+function tryTab(n,btn){if(btn.classList.contains("locked")){alert("Complete e passe no teste do Nível "+(n-1)+" para desbloquear.");return;}showTab("n"+n,btn);}
+
+// ====== PROGRESS ======
+function isUnlocked(n){if(n===1)return true;return progrD["n"+(n-1)+"_pass"]===true;}
+function isDone(n){return progrD["n"+n+"_pass"]===true;}
+function renderProg(){
+  const g=document.getElementById("prog-grid");
+  g.innerHTML=NIVEIS.map(n=>{
+    const ul=isUnlocked(n.id),dn=isDone(n.id);
+    const cls=dn?"done":ul?"unlocked":"locked-c";
+    const ic=dn?"✓":ul?"":"🔒";
+    const sc=progrD["n"+n.id+"_score"]||0;
+    const pct=dn?100:0;
+    return `<div class="prog-card ${cls}" onclick="${ul?`tryTab(${n.id},document.getElementById('tab-n${n.id}'))`:"void(0)"}">
+      <div class="prog-badge">${ic}</div>
+      <div class="prog-num">N${n.id}</div>
+      <div class="prog-ttl">${n.titulo}</div>
+      <div class="prog-sub">${n.subtitulo} · Mín ${n.minimo}%${dn?" · ✓ "+sc+"%":""}</div>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+  // Update nav lock states
+  NIVEIS.forEach(n=>{
+    const tab=document.getElementById("tab-n"+n.id);
+    if(!tab)return;
+    const ul=isUnlocked(n.id);
+    tab.classList.toggle("locked",!ul);
+    const li=tab.querySelector(".lock-ic");
+    if(ul&&li)li.remove();
+  });
+}
+
+// ====== LEVEL CONTENT ======
+function renderNiveis(){
+  NIVEIS.forEach(n=>{
+    const ct=document.getElementById("ct-n"+n.id);
+    if(!ct)return;
+    let h=`<div class="sec-ttl">Nível ${n.id} — ${n.titulo}</div>`;
+    n.secoes.forEach(s=>{
+      h+=`<div class="card card-a">
+        <div class="ctit">${s.titulo}</div>
+        <div class="cbody">${esc(s.txt.substring(0,280)+(s.txt.length>280?"...":""))}</div>
+        <div class="cdet" id="det-${s.id}">${esc(s.txt)}</div>
+        <button class="ctog" onclick="togDet('${s.id}',this)">+ Ler completo</button>
+        <button class="btn-nar" onclick="playNar(${JSON.stringify(s.loc)})">▶ Ouvir narração</button>
+      </div>`;
+    });
+    // TEST SECTION
+    h+=renderTest(n);
+    ct.innerHTML=h;
+  });
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function togDet(id,btn){const el=document.getElementById("det-"+id);el.classList.toggle("open");btn.textContent=el.classList.contains("open")?"− Fechar":"+ Ler completo";}
+
+// ====== TEST ENGINE ======
+const TS={};// test state per level
+function renderTest(n){
+  return `<div class="test-area">
+    <div class="test-ttl">Teste de Arrojo — Nível ${n.id}</div>
+    <div id="test-prog-${n.id}" class="test-prog">Questão 1 de ${n.teste.length}</div>
+    <div id="test-q-${n.id}" class="test-q"></div>
+    <div id="test-ops-${n.id}" class="test-ops"></div>
+    <div id="test-exp-${n.id}" class="test-exp"></div>
+    <button class="btn-next-q" id="test-next-${n.id}" onclick="nextQ(${n.id})">Próxima →</button>
+    <div id="test-res-${n.id}" class="test-result"></div>
+  </div>`;
+}
+function startTest(nid){
+  TS[nid]={q:0,score:0,ans:false};showQ(nid);
+}
+function showQ(nid){
+  const n=NIVEIS.find(x=>x.id===nid);
+  if(!n||!TS[nid])return;
+  const q=n.teste[TS[nid].q];
+  if(!q||!document.getElementById("test-prog-"+nid))return;
+  document.getElementById("test-prog-"+nid).textContent=`Questão ${TS[nid].q+1} de ${n.teste.length}`;
+  document.getElementById("test-q-"+nid).textContent=q.q;
+  document.getElementById("test-ops-"+nid).innerHTML=q.ops.map((o,i)=>`<button class="test-op" onclick="ansQ(${nid},${i})">${esc(o)}</button>`).join("");
+  document.getElementById("test-exp-"+nid).className="test-exp";
+  document.getElementById("test-exp-"+nid).textContent="";
+  document.getElementById("test-next-"+nid).className="btn-next-q";
+  TS[nid].ans=false;
+}
+function ansQ(nid,idx){
+  if(TS[nid].ans)return;
+  TS[nid].ans=true;
+  const n=NIVEIS.find(x=>x.id===nid);
+  const q=n.teste[TS[nid].q];
+  const ok=idx===q.r;
+  if(ok)TS[nid].score++;
+  const ops=document.querySelectorAll("#test-ops-"+nid+" .test-op");
+  ops.forEach((o,i)=>{if(i===q.r)o.classList.add("correct");else if(i===idx&&!ok)o.classList.add("wrong");});
+  const exp=document.getElementById("test-exp-"+nid);
+  exp.textContent=q.exp;exp.className="test-exp show";
+  document.getElementById("test-next-"+nid).className="btn-next-q show";
+}
+function nextQ(nid){
+  const n=NIVEIS.find(x=>x.id===nid);
+  TS[nid].q++;
+  if(TS[nid].q>=n.teste.length){showResult(nid);}
+  else showQ(nid);
+}
+function showResult(nid){
+  const n=NIVEIS.find(x=>x.id===nid);
+  const total=n.teste.length,score=TS[nid].score;
+  const pct=Math.round(score/total*100);
+  const pass=pct>=n.minimo;
+  const res=document.getElementById("test-res-"+nid);
+  document.getElementById("test-prog-"+nid).textContent="";
+  document.getElementById("test-q-"+nid).textContent="";
+  document.getElementById("test-ops-"+nid).innerHTML="";
+  document.getElementById("test-exp-"+nid).className="test-exp";
+  document.getElementById("test-next-"+nid).className="btn-next-q";
+  res.className="test-result show";
+  if(pass){
+    progrD["n"+nid+"_pass"]=true;progrD["n"+nid+"_score"]=pct;
+    localStorage.setItem("sp_dt_prog",JSON.stringify(progrD));
+    renderProg();
+    res.innerHTML=`<div class="result-score pass">${pct}%</div><div class="result-msg">Aprovado! ${score} de ${total} corretas. Mínimo: ${n.minimo}%.${nid<4?" Nível "+(nid+1)+" desbloqueado!":' Você concluiu todos os níveis. Parabéns!'}</div>`;
+  }else{
+    res.innerHTML=`<div class="result-score fail">${pct}%</div><div class="result-msg">Não atingiu o mínimo de ${n.minimo}%. Acertou ${score} de ${total}. Revise o conteúdo e tente novamente.</div>
+    <button class="btn-retry" onclick="startTest(${nid})">Tentar novamente</button>`;
+  }
+}
+
+
+// ====== GAME ENGINE — PROCEDURAL, 150-ROUND MEMORY ======
+const PATTERNS=[
+  {id:0,nome:"Tendência de Alta",dir:"BUY",ok:"Correto! Tendência de alta clara — topos e fundos ascendentes. Comprar no pullback é a entrada de maior probabilidade.",err:"O gráfico mostrava tendência de alta. Máximas e mínimas subindo. A operação correta era a compra."},
+  {id:1,nome:"Tendência de Baixa",dir:"SELL",ok:"Perfeito! Tendência de baixa definida — topos e fundos descendentes. Não se luta contra o mercado.",err:"Tendência de baixa — máximas e mínimas caindo. A operação correta era a venda."},
+  {id:2,nome:"Throwback na Alta",dir:"BUY",ok:"Excelente! Tendência de alta com recuo temporário. Comprar no fundo do throwback com melhor risco/retorno.",err:"Tendência de alta com recuo temporário — throwback. Entrada correta: compra no fundo do recuo."},
+  {id:3,nome:"Pullback na Baixa",dir:"SELL",ok:"Muito bem! Em baixa, o repique temporário é oportunidade de venda. Você não caiu na armadilha.",err:"Em tendência de baixa, altas temporárias são oportunidade de venda — não de compra."},
+  {id:4,nome:"Rompimento de Resistência",dir:"BUY",ok:"Certo! Rompimento com força e volume. Continuação compradora confirmada.",err:"Rompimento de resistência com volume — sinal de continuação compradora. Entrada: compra."},
+  {id:5,nome:"Rompimento de Suporte",dir:"SELL",ok:"Correto! Suporte rompido — o antigo piso virou teto. Venda confirmada.",err:"Suporte rompido com pressão — o piso virou teto. Operação correta: venda."},
+  {id:6,nome:"Martelo em Suporte",dir:"BUY",ok:"Excelente leitura! Martelo em suporte — pavio longo abaixo, rejeição. Compradores assumiram.",err:"Martelo em zona de suporte: pavio longo abaixo mostra rejeição de preços menores. Operação: compra."},
+  {id:7,nome:"Estrela Cadente",dir:"SELL",ok:"Perfeito! Estrela cadente em resistência — rejeição de preços maiores. Vendedores no controle.",err:"Estrela cadente em resistência: pavio longo acima, corpo pequeno. Compradores tentaram e falharam. Operação: venda."},
+  {id:8,nome:"Engolfo de Alta",dir:"BUY",ok:"Correto! Engolfo de alta — vela verde consumiu a vermelha anterior. Força compradora clara.",err:"Engolfo de alta: vela verde que engole a vermelha anterior. Sinal comprador forte. Operação: compra."},
+  {id:9,nome:"Engolfo de Baixa",dir:"SELL",ok:"Perfeito! Engolfo de baixa — vela vermelha consumiu a verde anterior. Vendedores assumiram.",err:"Engolfo de baixa: vela vermelha que engole a verde anterior. Força vendedora. Operação: venda."},
+  {id:10,nome:"Retorno ao VWAP",dir:"BUY",ok:"Exato! Preço muito abaixo do VWAP — força estatística de retorno ao equilíbrio. Compra válida.",err:"Preço muito abaixo do VWAP — há força estatística puxando de volta ao equilíbrio. Operação: compra."},
+  {id:11,nome:"Rejeição no VWAP",dir:"SELL",ok:"Correto! Preço muito acima do VWAP e rejeitando. Retorno ao equilíbrio é a tendência.",err:"Preço muito acima do VWAP com rejeição — força estatística de retorno. Operação: venda."},
+  {id:12,nome:"Fibonacci 61.8% na Alta",dir:"BUY",ok:"Excelente! Recuo exato ao nível de 61,8% de Fibonacci — a razão áurea. Alta probabilidade de suporte.",err:"O preço recuou exatamente ao nível de 61,8% — a razão áurea de Fibonacci. Alta probabilidade de suporte. Operação: compra."},
+  {id:13,nome:"Trap de Alta",dir:"SELL",ok:"Leitura profissional! O rompimento foi falso — o preço voltou rapidamente. Trap identificado. Venda.",err:"Rompimento falso de alta — trap. O preço rompeu, não sustentou e voltou depressa. Quem comprou ficou preso. Operação: venda."},
+  {id:14,nome:"Trap de Baixa",dir:"BUY",ok:"Excelente! Rompimento falso de baixa. O mercado engana os vendedores antes de subir.",err:"Rompimento falso de baixa — trap invertido. O preço furou o suporte, voltou imediatamente. Operação: compra."}
+];
+
+let gHist=[],curScen=null,visCan=[],futCan=[],gAns=false;
+let gScore={a:0,e:0};
+
+function pickPat(){
+  const recent=gHist.slice(-15);
+  const avail=PATTERNS.filter(p=>!recent.includes(p.id));
+  const pool=avail.length>0?avail:PATTERNS;
+  const p=pool[Math.floor(Math.random()*pool.length)];
+  gHist.push(p.id);if(gHist.length>150)gHist.shift();
+  return p;
+}
+
+function rnd(min,max){return min+Math.random()*(max-min);}
+
+function genCan(pat){
+  let p=rnd(126000,132000);const vis=[],fut=[];
+  const up=pat.dir==="BUY",d=up?0.55:-0.55;
+  const mk=(drift,amp)=>{
+    const mv=(Math.random()-.5+drift)*amp;
+    const o=p,c=p+mv,h=Math.max(o,c)+rnd(10,45),l=Math.min(o,c)-rnd(10,45);
+    vis.push({o,h,l,c});p=c;
+  };
+  switch(pat.id){
+    case 6:// Hammer
+      for(let i=0;i<12;i++)mk(-.35,80);
+      vis.push({o:p,h:p+30,l:p-rnd(70,100),c:p+rnd(20,35)});p+=25;
+      for(let i=0;i<3;i++)mk(.5,55);break;
+    case 7:// Shooting star
+      for(let i=0;i<12;i++)mk(.35,80);
+      vis.push({o:p,h:p+rnd(70,100),l:p-25,c:p-rnd(20,35)});p-=28;
+      for(let i=0;i<3;i++)mk(-.5,55);break;
+    case 8:// Bull engulf
+      for(let i=0;i<12;i++)mk(-.2,70);
+      const be1={o:p,h:p+20,l:p-40,c:p-35};vis.push(be1);p-=35;
+      const be2={o:p,h:p+rnd(50,70),l:p-15,c:p+rnd(45,65)};vis.push(be2);p+=55;
+      for(let i=0;i<2;i++)mk(.4,50);break;
+    case 9:// Bear engulf
+      for(let i=0;i<12;i++)mk(.2,70);
+      const bb1={o:p,h:p+40,l:p-20,c:p+35};vis.push(bb1);p+=35;
+      const bb2={o:p,h:p+15,l:p-rnd(50,70),c:p-rnd(45,65)};vis.push(bb2);p-=55;
+      for(let i=0;i<2;i++)mk(-.4,50);break;
+    case 2:case 3:// Throwback/Pullback
+      for(let i=0;i<12;i++)mk(d,80);
+      for(let i=0;i<4;i++)mk(-d*.75,55);break;
+    case 12:// Fibonacci
+      for(let i=0;i<8;i++)mk(.5,90);
+      const top=p;for(let i=0;i<6;i++)mk(-.618*.8,70);
+      for(let i=0;i<2;i++)mk(.4,50);break;
+    case 13:// Trap up
+      for(let i=0;i<10;i++)mk(.1,60);
+      vis.push({o:p,h:p+rnd(40,60),l:p-10,c:p+rnd(35,55)});p+=45;
+      vis.push({o:p,h:p+10,l:p-rnd(60,80),c:p-rnd(55,75)});p-=65;
+      for(let i=0;i<3;i++)mk(-.4,55);break;
+    case 14:// Trap down
+      for(let i=0;i<10;i++)mk(-.1,60);
+      vis.push({o:p,h:p+10,l:p-rnd(40,60),c:p-rnd(35,55)});p-=45;
+      vis.push({o:p,h:p+rnd(60,80),l:p-10,c:p+rnd(55,75)});p+=65;
+      for(let i=0;i<3;i++)mk(.4,55);break;
+    default:
+      for(let i=0;i<16;i++)mk(d,80);break;
+  }
+  for(let i=0;i<6;i++){
+    const mv=(Math.random()-.5+d*1.3)*110;
+    const o=p,c=p+mv,h=Math.max(o,c)+rnd(20,45),l=Math.min(o,c)-rnd(20,45);
+    fut.push({o,h,l,c});p=c;
+  }
+  return{vis,fut};
+}
+
+function rsCanvas(){const cv=document.getElementById("gcv"),w=Math.min(cv.parentElement.clientWidth||640,640);cv.width=w;cv.height=250;}
+function rdraw(showF){
+  const cv=document.getElementById("gcv"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#0A0C10";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#1A1F28";ctx.lineWidth=1;
+  for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,H*i/5);ctx.lineTo(W,H*i/5);ctx.stroke();}
+  const all=showF?[...visCan,...futCan]:visCan;
+  const prices=all.flatMap(c=>[c.h,c.l]);
+  const mn=Math.min(...prices)-60,mx=Math.max(...prices)+60,rng=mx-mn;
+  const tot=visCan.length+(showF?futCan.length:0);
+  const pad=20,cw=Math.min(13,((W-pad*2)/(tot+2))),gap=cw*.4;
+  const px=pr=>H-((pr-mn)/rng)*(H-20)-10,cx=i=>pad+i*(cw+gap)+cw/2;
+  visCan.forEach((c,i)=>{
+    const x=cx(i),up=c.c>=c.o,col=up?"#2DD4BF":"#F87171";
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,px(c.h));ctx.lineTo(x,px(c.l));ctx.stroke();
+    ctx.fillStyle=col;const y1=px(Math.max(c.o,c.c)),y2=px(Math.min(c.o,c.c));ctx.fillRect(x-cw/2,y1,cw,Math.max(y2-y1,2));
+  });
+  const sx=cx(visCan.length)-gap;
+  ctx.strokeStyle="var(--am)";ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,H);ctx.stroke();ctx.setLineDash([]);
+  if(!showF){ctx.fillStyle="rgba(212,168,58,.07)";ctx.fillRect(sx,0,W-sx,H);ctx.fillStyle="#D4A83A";ctx.font="bold 34px sans-serif";ctx.textAlign="center";ctx.fillText("?",sx+(W-sx)/2,H/2+12);}
+  else{futCan.forEach((c,i)=>{const x=cx(visCan.length+i),up=c.c>=c.o,col=up?"#2DD4BF":"#F87171";ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,px(c.h));ctx.lineTo(x,px(c.l));ctx.stroke();ctx.fillStyle=col;const y1=px(Math.max(c.o,c.c)),y2=px(Math.min(c.o,c.c));ctx.fillRect(x-cw/2,y1,cw,Math.max(y2-y1,2));});}
+}
+function nextScen(){
+  gAns=false;curScen=pickPat();
+  const g=genCan(curScen);visCan=g.vis;futCan=g.fut;
+  rsCanvas();rdraw(false);
+  document.getElementById("g-pat").textContent=curScen.nome;
+  document.getElementById("g-q").textContent="Analise o gráfico. Qual é sua decisão?";
+  document.getElementById("g-btns").style.display="flex";
+  document.getElementById("g-res").style.display="none";
+  document.getElementById("g-res").className="g-res";
+  document.getElementById("btn-ng").style.display="none";
+}
+function decide(dec){
+  if(gAns)return;gAns=true;
+  const ok=dec===curScen.dir;
+  if(ok)gScore.a++;else gScore.e++;
+  document.getElementById("sc-a").textContent=gScore.a;
+  document.getElementById("sc-e").textContent=gScore.e;
+  document.getElementById("sc-t").textContent=gScore.a+gScore.e;
+  rdraw(true);
+  const res=document.getElementById("g-res");
+  res.style.display="block";res.className="g-res "+(ok?"gain":"loss");
+  document.getElementById("g-rl").textContent=ok?"✓ Acertou!":"✗ Errou";
+  const txt=ok?curScen.ok:curScen.err;
+  document.getElementById("g-rt").textContent=txt;
+  document.getElementById("g-btns").style.display="none";
+  document.getElementById("btn-ng").style.display="inline-block";
+  playSound(ok?"gain":"loss");
+  if(getKey())playNar(txt);
+}
+function playSound(t){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),osc=ac.createOscillator(),g=ac.createGain();osc.connect(g);g.connect(ac.destination);if(t==="gain"){osc.type="sine";osc.frequency.setValueAtTime(523,ac.currentTime);osc.frequency.setValueAtTime(659,ac.currentTime+.12);osc.frequency.setValueAtTime(784,ac.currentTime+.24);g.gain.setValueAtTime(.4,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);}else{osc.type="sawtooth";osc.frequency.setValueAtTime(349,ac.currentTime);osc.frequency.setValueAtTime(277,ac.currentTime+.15);osc.frequency.setValueAtTime(220,ac.currentTime+.3);g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.9);}osc.start(ac.currentTime);osc.stop(ac.currentTime+1);}catch(e){}}
+
+// ====== DIARY ======
+let mRec=null,recChks=[],recSecs=0,recTmr=null,recStream=null,db=null;
+function initDB(){const r=indexedDB.open("SPDT2_Diario",1);r.onupgradeneeded=e=>{const db2=e.target.result;if(!db2.objectStoreNames.contains("grav"))db2.createObjectStore("grav",{keyPath:"id",autoIncrement:true});};r.onsuccess=e=>{db=e.target.result;loadGrav();}; }
+async function togRec(){
+  if(mRec&&mRec.state==="recording"){mRec.stop();recStream.getTracks().forEach(t=>t.stop());clearInterval(recTmr);document.getElementById("rec-dot").classList.remove("on");document.getElementById("rec-stxt").textContent="Salvando...";document.getElementById("btn-rec").classList.remove("on");document.getElementById("rec-ic").textContent="🎙";}
+  else{try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});recChks=[];mRec=new MediaRecorder(recStream);mRec.ondataavailable=e=>{if(e.data.size>0)recChks.push(e.data);};mRec.onstop=()=>{const blob=new Blob(recChks,{type:"audio/webm"});saveGrav(blob,recSecs);};mRec.start();recSecs=0;document.getElementById("rec-dot").classList.add("on");document.getElementById("rec-stxt").textContent="Gravando...";document.getElementById("btn-rec").classList.add("on");document.getElementById("rec-ic").textContent="⏹";recTmr=setInterval(()=>{recSecs++;const m=Math.floor(recSecs/60),s=(recSecs%60).toString().padStart(2,"0");document.getElementById("rec-timer").textContent=m+":"+s;},1000);}catch(e){alert("Permissão de microfone necessária.");}}
+}
+function saveGrav(blob,dur){if(!db)return;const tx=db.transaction("grav","readwrite"),st=tx.objectStore("grav");const m=Math.floor(dur/60),s=(dur%60).toString().padStart(2,"0");st.add({data:new Date().toLocaleString("pt-BR"),dur:m+":"+s,blob});tx.oncomplete=()=>{document.getElementById("rec-stxt").textContent="Pronto para gravar";document.getElementById("rec-timer").textContent="0:00";loadGrav();}; }
+function loadGrav(){if(!db)return;const tx=db.transaction("grav","readonly"),req=tx.objectStore("grav").getAll();req.onsuccess=()=>{const list=req.result.reverse(),el=document.getElementById("grav-list");if(!list.length){el.innerHTML='<div class="empty-st">Nenhuma gravação ainda.<br>Pressione o microfone para começar.</div>';return;}el.innerHTML=list.map(g=>`<div class="grav-item"><div class="gi-info"><div class="gi-data">${g.data}</div><div class="gi-dur">Duração: ${g.dur}</div></div><div class="gi-btns"><button class="gi-btn" onclick="playGrav(${g.id})">▶ Ouvir</button><button class="gi-btn" onclick="dlGrav(${g.id},'${g.data}')">↓ Baixar</button><button class="gi-btn del" onclick="delGrav(${g.id})">✕</button></div></div>`).join(""); };}
+function playGrav(id){if(!db)return;const req=db.transaction("grav","readonly").objectStore("grav").get(id);req.onsuccess=()=>{const url=URL.createObjectURL(req.result.blob);aud.src=url;aud.play();document.getElementById("aud-bar").classList.add("on");};}
+function dlGrav(id,data){if(!db)return;const req=db.transaction("grav","readonly").objectStore("grav").get(id);req.onsuccess=()=>{const url=URL.createObjectURL(req.result.blob),a=document.createElement("a");a.href=url;a.download="diario-trade-"+data.replace(/[/:, ]/g,"-")+".webm";a.click();};}
+function delGrav(id){if(!db)return;const tx=db.transaction("grav","readwrite");tx.objectStore("grav").delete(id);tx.oncomplete=()=>loadGrav();}
+
+// ====== MUSIC GENERATOR ======
+function renderMusSel(){
+  const s=document.getElementById("mus-sel");
+  s.innerHTML=TOPICOS.map((t,i)=>`<option value="${i}">${t.nome} (N${t.nivel})</option>`).join("");
+  updStyle();
+}
+function updStyle(){
+  const i=document.getElementById("mus-sel").selectedIndex;
+  const t=TOPICOS[i];
+  const pk=t.proto[perfil||"moderado"];
+  const p=PROTO[pk];
+  document.getElementById("mus-style").textContent=(p?p.nome:"")+" · "+{agressivo:"Agressivo",moderado:"Moderado",conservador:"Conservador"}[perfil||"moderado"];
+}
+function autoSalvar(b1,b2,b3,nome){
+  const dt=new Date().toLocaleString("pt-BR"),nm=nome.replace(/[\/() ]/g,"_");
+  const txt="SMART PLAYER DAY TRADE — Estúdio Plá\nCopyright 2026 Kaue Ferreira Moraes · Todos os direitos reservados\nGerado em: "+dt+"\nTópico: "+nome+"\n\n=== BLOCO 1 — BIOS + LETRA + RODAPÉ ===\n"+b1+"\n\n=== BLOCO 2 — STYLE TAGS ===\n"+b2+"\n\n=== BLOCO 3 — TÍTULO ===\n"+b3;
+  const blob=new Blob([txt],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="SP_DayTrade_"+nm+"_"+dt.replace(/[/:, ]/g,"-")+".txt";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+async function gerarMus(){
+  const k=getKey();if(!k){alert("Configure sua chave API Gemini primeiro.");return;}
+  const i=document.getElementById("mus-sel").selectedIndex;
+  const t=TOPICOS[i];
+  const pk=t.proto[perfil||"moderado"];
+  const p=PROTO[pk];
+  document.getElementById("load-mus").style.display="block";
+  document.getElementById("mus-out").innerHTML="";
+  document.getElementById("btn-gen").disabled=true;
+  const perfNames={agressivo:"Agressivo / Self-Performance",moderado:"Moderado",conservador:"Conservador"};
+  const prompt=`Você é um compositor de música educacional para traders do mercado financeiro brasileiro. Estúdio Plá · Processamento Linear Ambiônico.
+
+PROTOCOLO DE ENGENHARIA:
+${p.b1}
+
+TÓPICO EDUCACIONAL: ${t.nome}
+CONCEITOS: ${t.tema}
+PERFIL DO TRADER: ${perfNames[perfil||"moderado"]}
+
+Gere exatamente 3 blocos para o Suno AI. Use EXATAMENTE este formato:
+
+===BLOCO1===
+[${p.b1}]
+
+[Letra completa em português sobre ${t.nome} para trader ${perfNames[perfil]}]
+Estrutura: [Intro] / [Verso 1] / [Refrão] / [Verso 2] / [Refrão] / [Bridge] / [Refrão Final]
+A letra deve ensinar os conceitos de ${t.tema} de forma musical, motivacional e educacional.
+
+[Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados]
+(MÁXIMO 4700 caracteres total)
+
+===BLOCO2===
+${p.b2}
+(MÁXIMO 900 caracteres · alinhado à esquerda · sem markdown)
+
+===BLOCO3===
+[Título criativo em português — máximo 60 caracteres]
+
+Responda APENAS com os 3 blocos no formato indicado. Sem explicações adicionais.`;
+
+  try{
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+k,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.92,maxOutputTokens:2048}})});
+    if(!r.ok)throw new Error("Gemini "+r.status);
+    const d=await r.json();
+    const raw=d?.candidates?.[0]?.content?.parts?.[0]?.text||"";
+    renderBlocos(raw,t.nome);
+  }catch(e){
+    document.getElementById("mus-out").innerHTML=`<div style="background:rgba(176,48,48,.12);border:1px solid #B03030;border-radius:8px;padding:14px;color:#E07070;font-size:12px;">Erro: ${e.message}. Verifique sua chave API Gemini.</div>`;
+  }finally{
+    document.getElementById("load-mus").style.display="none";
+    document.getElementById("btn-gen").disabled=false;
+  }
+}
+function renderBlocos(raw,nome){
+  const b1m=raw.match(/===BLOCO1===([\s\S]*?)===BLOCO2===/),b2m=raw.match(/===BLOCO2===([\s\S]*?)===BLOCO3===/),b3m=raw.match(/===BLOCO3===([\s\S]*?)$/);
+  const b1=b1m?b1m[1].trim():raw,b2=b2m?b2m[1].trim():"",b3=b3m?b3m[1].trim():"";
+  const c1=b1.length,c2=b2.length,k1=c1>4700?"warn-c":"ok-c",k2=c2>900?"warn-c":"ok-c";
+  autoSalvar(b1,b2,b3,nome);
+  document.getElementById("mus-out").innerHTML=`
+    <div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 1 — BIOS + Letra + Rodapé</span><div style="display:flex;align-items:center;gap:8px"><span class="char-c ${k1}">${c1}/4700</span><button class="copy-btn" onclick="copB(this,'mb1')">Copiar</button></div></div><div class="out-content" id="mb1">${esc(b1)}</div></div>
+    <div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 2 — Style Tags de Produção</span><div style="display:flex;align-items:center;gap:8px"><span class="char-c ${k2}">${c2}/900</span><button class="copy-btn" onclick="copB(this,'mb2')">Copiar</button></div></div><div class="out-content" id="mb2">${esc(b2)}</div></div>
+    <div class="out-block"><div class="out-head"><span class="out-lbl">Bloco 3 — Título</span><button class="copy-btn" onclick="copB(this,'mb3')">Copiar</button></div><div class="out-content" id="mb3">${esc(b3)}</div></div>`;
+}
+function copB(btn,id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{btn.textContent="Copiado!";btn.classList.add("cp");setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("cp");},2000);});}
+function copDNA(btn){navigator.clipboard.writeText(document.getElementById("dna-d").textContent).then(()=>{btn.textContent="Copiado!";btn.classList.add("cp");setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("cp");},2000);});}
+
+// ====== BOOT ======
+document.addEventListener("DOMContentLoaded",()=>{
+  if(perfil){document.getElementById("onboard").style.display="none";initApp();NIVEIS.forEach(n=>startTest(n.id));}
+  else document.getElementById("onboard").style.display="flex";
+});
+</script>
+</body>
+</html>

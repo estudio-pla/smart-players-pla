@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART PLAYER - NELSON NED | ESTÚDIO PLÁ</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --velvet: #4A0404;
+            --ivory: #FFFFF0;
+            --black-matte: #121212;
+            --ssl-blue: #2A3B4C;
+        }
+
+        body {
+            background-color: var(--black-matte);
+            color: var(--ivory);
+            font-family: 'Garamond', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #smart-player {
+            width: 450px;
+            background: linear-gradient(145deg, #1a1a1a, #000);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(212, 175, 55, 0.2);
+            position: relative;
+        }
+
+        .pl-header {
+            text-align: center;
+            border-bottom: 1px solid var(--gold);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .pl-header h1 {
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            margin: 0;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        .pl-header p {
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin: 5px 0;
+        }
+
+        .display-area {
+            background: #0a0a0a;
+            border: 1px inset #333;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .track-title {
+            font-size: 1.2rem;
+            color: var(--ivory);
+            height: 1.5em;
+        }
+
+        .vocal-meter {
+            height: 4px;
+            background: #222;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vocal-meter::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 65%;
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: none;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: var(--velvet);
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 25px;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: #666;
+            border-top: 1px solid #333;
+            padding-top: 15px;
+        }
+
+        .spec-item span {
+            color: var(--gold);
+        }
+
+        .markdown-block {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="smart-player">
+    <div class="pl-header">
+        <p>ESTÚDIO PLÁ — META-MOTOR</p>
+        <h1>NELSON NED</h1>
+        <p>O Pequeno Gigante da Canção</p>
+    </div>
+
+    <div class="display-area">
+        <div class="track-title" id="current-track">TUDO PASSARÁ</div>
+        <div class="vocal-meter"></div>
+        <p style="font-size: 0.6rem; margin-top: 10px; color: var(--gold);">L/R ANALOG MIX | DOLBY ATMOS 3D</p>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="prev()">PREV</button>
+        <button class="btn" onclick="play()">PLAY</button>
+        <button class="btn" onclick="next()">NEXT</button>
+    </div>
+
+    <div class="specs-grid">
+        <div class="spec-item">PREAMP: <span>NEVE 1073</span></div>
+        <div class="spec-item">CONSOLA: <span>SSL 4000G</span></div>
+        <div class="spec-item">TAPE: <span>STUDER A800</span></div>
+        <div class="spec-item">LOUDNESS: <span>-24 LUFS</span></div>
+        <div class="spec-item">VOCAL: <span>130-900 HZ</span></div>
+        <div class="spec-item">ENGINE: <span>SMART MIND 0</span></div>
+    </div>
+</div>
+
+<!-- BLOCOS DE ENGENHARIA INVIOLÁVEL -->
+<div class="markdown-block" id="block-1">
+### BLOCO 1: DIAGNÓSTICO E DNA DO ARTISTA
+- **ARTISTA:** Nelson Ned (Tenor Dramático).
+- **EXTENSÃO VOCAL:** Frequência fundamental de 130Hz a 440Hz, com picos de projeção em 880Hz-950Hz (Belting).
+- **SOTAQUE/DICÇÃO:** Português límpido, vibrato clássico controlado, ênfase nas consoantes oclusivas para drama.
+- **ATMOSFERA:** Bolero Orquestral / Balada Romântica Setentista.
+- **ARRANJADORES SUGERIDOS:** José João (Maestro), Eduardo Lages.
+</div>
+
+<div class="markdown-block" id="block-2">
+### BLOCO 2: NÚCLEO LÍRICO (REGRA PASQUALE)
+- **VETO DE REPETIÇÃO:** Proibido o uso iterativo de "Coração", "Vida" e "Dor" no mesmo verso ou ponte. 
+- **FONÉTICA:** Terminações em vogais abertas (á, ó) para sustentar o vibrato.
+- **VOCABULÁRIO:** Uso de termos como "efêmero", "inexorável", "sentinela", balanceados com a clareza de "saudade" e "distância".
+- **FILTRO:** Compreensão imediata (10 anos), profundidade metafórica (Professor).
+</div>
+
+<div class="markdown-block" id="block-3">
+### BLOCO 3: ARQUITETURA DE MIXAGEM (ESTÚDIO PLÁ)
+- **ANCHOR:** Baixo (P-Bass 1970) centrado com saturação Studer 15IPS.
+- **PANORAMA (L/R):** 
+  - L: Piano de Cauda (Steinway), Metais (Trompetes).
+  - R: Guitarras com Chorus analógico, Cordas (Violinos).
+  - C: Nelson Ned (Phantom Center) via Neve 1073 + SSL 4000G Bus Compressor.
+- **FINISHING:** Masterização em Dolby Atmos 3D, teto de -1.0dBTP e Loudness integrado de -24 LUFS.
+</div>
+
+<script>
+    const tracks = ["TUDO PASSARÁ", "DOMINGO À TARDE", "A CIGANA", "QUEM É VOCÊ"];
+    let currentIdx = 0;
+
+    function play() {
+        console.log("Iniciando reprodução: Motor Smart Mind 0 Ativo.");
+        document.getElementById('current-track').style.color = '#D4AF37';
+    }
+
+    function next() {
+        currentIdx = (currentIdx + 1) % tracks.length;
+        document.getElementById('current-track').innerText = tracks[currentIdx];
+    }
+
+    function prev() {
+        currentIdx = (currentIdx - 1 + tracks.length) % tracks.length;
+        document.getElementById('current-track').innerText = tracks[currentIdx];
+    }
+</script>
+
+</body>
+</html>

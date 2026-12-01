@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Smart Player · LAMAT : LAHUN · Continuidade · 16/09/2026</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1114'/%3E%3Ccircle cx='16' cy='16' r='11' stroke='%23D4A83A' stroke-width='1.5' fill='none'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='8' fill='%23D4A83A'%3ESP%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--s1:#181B1F;--s2:#2C3139;--acc:#5D6879;--txt:#ACB3BD;--str:#C8CDD5;--amber:#D4A83A;--ok:#4CAF50;--err:#E05252;--r:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-style:normal}
+body{background:var(--bg);color:var(--txt);font-family:'Quicksand',sans-serif;font-size:15px;line-height:1.75;padding:0 0 100px}
+#topo-btn{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.3);transition:transform .2s;padding-left:2px}
+#topo-btn:hover{transform:scale(1.07)}
+.shell{max-width:820px;margin:0 auto;padding:0 32px}
+header{padding:72px 0 52px;border-bottom:1px solid var(--s2)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
+h1{font-size:clamp(24px,4vw,40px);font-weight:700;color:var(--str);line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}
+.sub{font-size:13px;font-weight:300;color:var(--acc);letter-spacing:.06em}
+.badge{display:inline-block;background:var(--s1);border:1px solid var(--s2);color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:4px;margin-top:10px}
+section{padding:48px 0;border-bottom:1px solid var(--s2)}
+section:last-of-type{border-bottom:none}
+.sec-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
+h2{font-size:18px;font-weight:700;color:var(--str);margin-bottom:14px}
+p{color:var(--txt);margin-bottom:14px;line-height:1.8}
+p:last-child{margin-bottom:0}
+strong{color:var(--str);font-weight:700}
+.card{background:var(--s1);border:1px solid var(--s2);border-radius:var(--r);padding:26px;margin-bottom:16px}
+.card-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:14px}
+.card p{font-size:14px;line-height:1.75;color:var(--acc);margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.ajuste-list{margin-top:0}
+.ajuste-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--s2);align-items:flex-start}
+.ajuste-item:last-child{border-bottom:none}
+.sev{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;white-space:nowrap;margin-top:1px}
+.sev.alta{background:rgba(224,82,82,.15);color:var(--err);border:1px solid rgba(224,82,82,.3)}
+.sev.media{background:rgba(212,168,58,.1);color:var(--amber);border:1px solid rgba(212,168,58,.25)}
+.sev.baixa{background:rgba(92,104,121,.15);color:var(--acc);border:1px solid rgba(92,104,121,.3)}
+.ajuste-corpo{flex:1}
+.ajuste-titulo{font-size:14px;font-weight:700;color:var(--str);margin-bottom:6px}
+.ajuste-desc{font-size:13px;color:var(--acc);line-height:1.7}
+.dna-table{width:100%;border-collapse:collapse;margin-top:8px}
+.dna-table th{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);text-align:left;padding:10px 14px;border-bottom:1px solid var(--s2)}
+.dna-table td{font-size:13px;color:var(--txt);padding:12px 14px;border-bottom:1px solid var(--s2);vertical-align:top;line-height:1.65}
+.dna-table tr:last-child td{border-bottom:none}
+.dna-table td:first-child{color:var(--acc);font-weight:700;white-space:nowrap;width:110px}
+.dna-table td.falta{color:var(--err);font-size:12px}
+.copy-wrap{position:relative;margin-top:24px}
+.copy-btn{position:sticky;top:12px;float:right;background:var(--s2);border:none;border-radius:8px;color:var(--acc);font-size:11px;font-weight:700;padding:6px 14px;cursor:pointer;letter-spacing:.08em;margin-bottom:8px;z-index:10}
+.copy-btn:hover{background:var(--acc);color:var(--bg)}
+.copy-btn.ok{background:var(--ok);color:#fff}
+pre{background:var(--bg);color:var(--amber);font-family:'Courier New',monospace;font-size:12px;line-height:1.7;padding:20px;white-space:pre-wrap;word-break:break-word;border-radius:10px;clear:both}
+.inline-code{background:var(--s1);color:var(--amber);font-family:'Courier New',monospace;font-size:12px;padding:2px 8px;border-radius:4px}
+.version-badge{display:inline-block;background:rgba(212,168,58,.1);border:1px solid rgba(212,168,58,.25);color:var(--amber);font-size:11px;font-weight:700;letter-spacing:.1em;padding:3px 10px;border-radius:4px}
+footer{text-align:center;font-size:11px;color:var(--acc);padding:40px 0 20px;letter-spacing:.06em}
+@media(max-width:600px){.shell{padding:0 20px}header{padding:48px 0 36px}.ajuste-item{flex-direction:column;gap:8px}.dna-table td:first-child{white-space:normal;width:auto}}
+</style>
+</head>
+<body>
+<button id="topo-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Topo">
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><polyline points="5,14 11,8 17,14" stroke="#1A1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<div class="shell">
+
+<header>
+<div class="eyebrow">Estúdio Plá · Smart Player · Documento de Continuidade · BlackDesk</div>
+<h1>LAMAT : LAHUN</h1>
+<p class="sub">Diagnóstico do Smart Player · 7 ajustes identificados · DNA · Próxima sprint</p>
+<div class="badge">Sessão 16/09/2026 · Meta-Motor <span class="version-badge">v3.2.2</span></div>
+</header>
+
+<section>
+<span class="sec-tag">O Artista Virtual</span>
+<p>LAMAT : LAHUN é o artista virtual do Estúdio Plá. O nome deriva do Kin 88 do Tzolkin: Lamat é o Selo (Estrela Amarela) e Lahun é o Tom 10 (Planetário). O Kin 88 é o resultado da soma das assinaturas galácticas da tríade do estúdio: Kin 55 de Kaue, Kin 87 de Luana e Kin 206 de Axel Nathan — totalizando 348 menos 260, igual a 88.</p>
+<p>O DNA sonoro de referência é a estética do The Cure — gótico, pós-punk, melancólico — sem citar o nome nos documentos gerados. O resultado sonoro foi descrito como situado entre The Cure e The Cult. A identidade visual usa o símbolo diamante com duplo infinito, paleta dourado sobre fundo escuro, tipografia LAMAT : LAHUN em bold uniforme.</p>
+</section>
+
+<section>
+<span class="sec-tag">Estado Atual · Smart Player Analisado</span>
+<p>O arquivo analisado nesta sessão foi <span class="inline-code">2026-09-14_123046_SmartPlayer_The_Cure.html</span>. É um Smart Player funcional versão 3.2, com fluxo de três fases, quatro blocos de entrega, download automático do BlackDesk em HTML e PDF via jsPDF. O motor de entrega está funcionando. Sete problemas foram identificados.</p>
+</section>
+
+<section>
+<span class="sec-tag">Os 7 Ajustes Necessários</span>
+<div class="ajuste-list">
+
+<div class="ajuste-item">
+<span class="sev alta">Alta</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A1 · Campo ARTISTA incorreto</div>
+<div class="ajuste-desc">O campo está fixo como The Cure. Isso contamina toda a cadeia: prompts da Fase 0 e Fase 1 citam The Cure, Bloco 3 entrega o nome, BlackDesk registra o nome. O ARTISTA deve ser LAMAT : LAHUN ou o nome final do artista virtual.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev media">Média</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A2 · Linha do BIOS incompleta</div>
+<div class="ajuste-desc">O código tem: performance recorded in a dry studio room, captured in a single take with only the musicians present to ensure a clean signal free of external noise. Faltam dois trechos. O padrão canônico é: performance recorded in a dry studio room, captured in a single take with only the musicians present — no audience or interaction outside the arrangement — to ensure a clean signal free of external noise in the recording.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev media">Média</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A3 · Bloco 1 ainda usa corte abrupto em 4700 caracteres</div>
+<div class="ajuste-desc">A letra entra inteira no Bloco 1 e é cortada no meio de uma linha. O fix do v3.2.2 corrigiu o Bloco 2 com builder item a item. O Bloco 1 precisa da mesma solução: construção progressiva que respeita o limite sem cortar palavras.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev media">Média</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A4 · Voice Primer ausente</div>
+<div class="ajuste-desc">O Smart Player não tem a seção de Voice Primer. Sem ela, a ancoragem de timbre vocal no Suno depende apenas do descritor textual do DNA. O Voice Primer deve ser gerado antes do fonograma, usando SPOKEN_WORD_ONLY sem melodia, para que o usuário obtenha o áudio de referência de timbre e o use como style reference nas gerações seguintes.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev media">Média</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A5 · DNA impreciso — refinamento necessário</div>
+<div class="ajuste-desc">O DNA captura The Cure de forma reconhecível mas com pontos vagos. Ver tabela de correções na seção seguinte.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev baixa">Baixa</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A6 · Lista de modelos com nomes inexistentes</div>
+<div class="ajuste-desc">A lista tem 40 entradas. Apenas as primeiras 5 são usadas. Dentro das 40 há nomes alucinados: nano banana pro preview, antigravity preview de maio de 2026, antigravity preview de setembro de 2026, líria três clip preview, líria três pro preview, líria três ponto cinco e gemini robotics ER dois preview. Não causa falha funcional mas é ruído. A lista deve ser limpa mantendo apenas modelos reais verificados.</div>
+</div>
+</div>
+
+<div class="ajuste-item">
+<span class="sev baixa">Baixa</span>
+<div class="ajuste-corpo">
+<div class="ajuste-titulo">A7 · Bloco 4 sem campo correspondente no Suno</div>
+<div class="ajuste-desc">Confirmado em 27/08/2026: o Suno tem apenas 3 campos. O Bloco 4 de letra limpa não tem campo correspondente na interface. O arquivo entrega 4 blocos. Decisão necessária: manter como referência interna ou remover da entrega.</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section>
+<span class="sec-tag">DNA · Tabela de Correções</span>
+<table class="dna-table">
+<thead><tr><th>Campo</th><th>O que está</th><th>O que falta</th></tr></thead>
+<tbody>
+<tr>
+<td>vocal</td>
+<td>Baritone, dramatic delivery, melancholic timbre, reverb-drenched projection with sustained emotional intensity</td>
+<td class="falta">Vibrato característico de Robert Smith, mistura de registros, passagens em falseto, respiração audível no microfone</td>
+</tr>
+<tr>
+<td>setup</td>
+<td>Saturated electric guitars, chorused bass, electronic drums with gated reverb, shimmering synthesizers</td>
+<td class="falta">Roland Juno-60 e Juno-106 especificamente, Boss DD delay, Space Echo Roland, guitarras Fender Jazzmaster e Jaguar</td>
+</tr>
+<tr>
+<td>banda</td>
+<td>Tight rhythm section supporting atmospheric guitar textures, moody arrangements with dynamic tension-building</td>
+<td class="falta">O baixo de Simon Gallup é quase um instrumento solo — precisa de descrição própria e proeminência</td>
+</tr>
+<tr>
+<td>harmonic</td>
+<td>Minor key tonalities, modal shifts, melancholic chord progressions with suspended tension</td>
+<td class="falta">Uso específico de Dórico e Eólio, padrões de arpejo característicos, tensões não resolvidas</td>
+</tr>
+<tr>
+<td>structure</td>
+<td>INTRO, VERSE, PRECHORUS, CHORUS, VERSE, CHORUS, SOLO, CHORUS, OUTRO</td>
+<td class="falta">Estrutura pop genérica. The Cure raramente usa pré-refrão ou solo convencional. Estrutura real: intro longo arpegiado, verso duplo, refrão, ponte, outro estendido</td>
+</tr>
+<tr>
+<td>groove</td>
+<td>Gothic Rock Pulse · Melancholic Post-Punk Drive</td>
+<td>Adequado. Mantém.</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<span class="sec-tag">O que está funcionando</span>
+<div class="card">
+<span class="card-label">Funcionalidades Confirmadas</span>
+<p>Fluxo de três fases correto. Fase 0 deriva subconjunto harmônico, gênero e atmosfera, orientação lírica e estrutura antes de qualquer composição. Bloco 2 com builder item a item sem corte de linha implementado. Drag-and-drop de MP3 mais download BlackDesk funcionando. PDF via jsPDF integrado. Proibição de vazamento de metadados no prompt da Fase 1 correta.</p>
+</div>
+</section>
+
+<section>
+<span class="sec-tag">Como Retomar · Instrução de Abertura</span>
+<p>Cole o bloco abaixo no início da nova conversa do projeto Smart Player.</p>
+<div class="copy-wrap">
+<button class="copy-btn" onclick="copiar(this,'retomar-sp')">Copiar</button>
+<pre id="retomar-sp">Continuidade do projeto Smart Player — LAMAT : LAHUN — Estúdio Plá.
+
+Estado atual:
+- Artista virtual: LAMAT : LAHUN. Kin 88, Estrela Planetária Amarela. DNA sonoro: estética The Cure sem citar o nome.
+- Smart Player analisado: 2026-09-14_123046_SmartPlayer_The_Cure.html — versão 3.2, motor funcional.
+- Meta-Motor atual: v3.2.2.
+
+7 ajustes identificados, em ordem de prioridade:
+A1 (Alta): campo ARTISTA deve mudar de The Cure para LAMAT : LAHUN.
+A2 (Média): linha do BIOS incompleta — restaurar versão canônica com os trechos faltantes.
+A3 (Média): Bloco 1 ainda usa .slice(0,4700) — substituir por builder item a item.
+A4 (Média): Voice Primer ausente — integrar como estágio anterior ao fonograma.
+A5 (Média): DNA impreciso — vocal, estrutura e harmônico precisam de refinamento.
+A6 (Baixa): lista de modelos com nomes alucinados — limpar.
+A7 (Baixa): Bloco 4 sem campo no Suno — decidir destino.
+
+Leia o arquivo de memória meta-motor.md e lamat-lahun.md antes de responder.
+Aguardo instrução para iniciar a sprint de correções.</pre>
+</div>
+</section>
+
+<footer>Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</footer>
+</div>
+
+<script>
+function copiar(btn, id) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copiado';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('ok'); }, 1800);
+  });
+}
+</script>
+</body>
+</html>

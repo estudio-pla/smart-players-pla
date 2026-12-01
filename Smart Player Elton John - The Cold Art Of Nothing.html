@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>The Cold Art Of Nothing · Smart Player Elton John</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1114'/%3E%3Ccircle cx='16' cy='16' r='11' stroke='%23D4A83A' stroke-width='1.5' fill='none'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='10' fill='%23D4A83A'%3ESP%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1114;--s1:#181B1F;--s2:#2C3139;--acc:#5D6879;--txt:#ACB3BD;--str:#C8CDD5;--amber:#D4A83A;--ok:#4CAF50;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Quicksand',sans-serif;font-size:16px;line-height:1.75;min-height:100vh;padding:0 0 80px}
+#btp{position:fixed;top:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,168,58,.3);transition:transform .2s}
+#btp:hover{transform:scale(1.07)}
+header{padding:72px 48px 52px;max-width:860px;margin:0 auto;border-bottom:1px solid #1E2228}
+.ey{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+h1{font-size:clamp(26px,4vw,44px);font-weight:700;color:var(--str);line-height:1.15;letter-spacing:-.02em;margin-bottom:12px}
+.su{font-size:14px;font-weight:300;color:var(--acc);letter-spacing:.06em}
+.vb{display:inline-block;background:#1A1F26;border:1px solid #2A3040;color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:3px;margin-top:8px}
+main{max-width:860px;margin:0 auto;padding:0 48px}
+.sec{padding:48px 0;border-bottom:1px solid #1E2228}
+.sec:last-child{border-bottom:none}
+.stag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:20px}
+.bloco{background:var(--s1);border:1px solid var(--s2);border-radius:var(--r);padding:24px;margin-top:16px}
+.bloco pre{background:var(--bg);color:var(--amber);font-family:'Courier New',monospace;font-size:12px;line-height:1.7;padding:18px;white-space:pre-wrap;word-break:break-word;border-radius:10px;margin-top:14px}
+.bh2{display:flex;align-items:center;justify-content:space-between}
+.bl2{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.cb{background:var(--s2);border:none;border-radius:8px;color:var(--acc);font-size:11px;font-weight:700;padding:6px 14px;cursor:pointer;letter-spacing:.08em;transition:.2s}
+.cb:hover{background:var(--acc);color:var(--bg)}.cb.ok{background:var(--ok);color:#fff}
+.az{border:2px dashed var(--s2);border-radius:var(--r);padding:40px;text-align:center;cursor:pointer;transition:border-color .2s;margin-top:20px}
+.az:hover,.az.drag{border-color:var(--amber)}
+.az svg{opacity:.5}
+.az p{color:var(--acc);font-size:13px;margin-top:10px}
+.az input{display:none}
+.btn-salvar{display:block;width:100%;padding:18px;background:var(--amber);color:#0F1114;border:none;border-radius:var(--r);font-family:'Quicksand',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px;letter-spacing:.06em;transition:.2s}
+.btn-salvar:hover{opacity:.88}
+.sec p{font-size:15px;line-height:1.8;color:var(--txt);margin-bottom:10px}
+.sec p strong{color:var(--str)}
+.ft{text-align:center;font-size:11px;color:var(--acc);padding:36px 0 20px;letter-spacing:.06em}
+@media(max-width:600px){header,main{padding-left:22px;padding-right:22px}}
+</style>
+</head>
+<body>
+<audio id="ap" preload="none" src=""></audio>
+<button id="btp" title="Play/Pause">
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+    <polygon id="ipl" points="7,4 19,11 7,18" fill="#1A1208"/>
+    <rect id="ip1" x="5" y="4" width="4" height="14" fill="#1A1208" style="display:none"/>
+    <rect id="ip2" x="13" y="4" width="4" height="14" fill="#1A1208" style="display:none"/>
+  </svg>
+</button>
+<header>
+  <div class="ey">Estúdio Plá · Smart Player Elton John · v1.0 · Fonograma</div>
+  <h1>The Cold Art Of Nothing</h1>
+  <div class="su">Smart Player Elton John · 20/09/2026 às 16:54:48</div>
+  <div class="vb">Meta-Motor · Documento de Obra</div>
+</header>
+<main>
+  <div class="sec">
+    <span class="stag">Bloco 1 · Estrutura e BIOS</span>
+    <div class="bloco">
+      <div class="bh2"><span class="bl2">Custom Mode · Copiar no campo Lyrics</span><button class="cb" id="cb1">Copiar</button></div>
+      <pre id="b1t">[GLOBAL_BIOS_SETUP]
+[PERFORMANCE RECORDED IN A DRY STUDIO ROOM, CAPTURED IN A SINGLE TAKE WITH ONLY THE MUSICIANS PRESENT—NO AUDIENCE OR INTERACTION OUTSIDE THE ARRANGEMENT—TO ENSURE A CLEAN SIGNAL FREE OF EXTERNAL NOISE IN THE RECORDING]
+[AUDIO_ENGINE:96KHZ,SSL4000G,NEVE1073]
+[TAPE_SAT:STUDER_A800_15IPS]
+[ACOUSTIC_ENVIRONMENT:DEAD_ROOM_STUDIO|CLOSE_MIKING|NO_AUDIENCE_BLEED]
+[RECORDING_METHOD:STUDIO_ENSEMBLE|SIMULTANEOUS_TRACKING|NO_AUDIENCE_BLEED]
+[SPATIAL_ENGINE:DOLBY_ATMOS_3D_CINEMATIC|SPATIAL_3D_PAN_MATRIX]
+[PERFORMANCE_DYNAMICS:HUMAN_FEEL_MICRO_TIMING|ORGANIC_GROOVE]
+[LOUDNESS_TARGET:-24LUFS|TRUE_PEAK:-1dBTP]
+[KEY_SIGNATURE: B MINOR OVERRIDE | Bm - G - D - A PROGRESSION]
+[VOCAL_STYLE: Male tenor with prominent nasopharyngeal resonance, bright anterior placement, distinct epilaryngeal twang, simultaneous glottal onset, forward-placed mask resonance, strong singer's formant at 2.5–3.5kHz, strategic falsetto transitions]
+[INSTRUMENTATION: Full band arrangement, cold staccato grand piano, sparse bass, tight dry drums, sharp electric guitar rhythm, haunting cello undertone]
+[GROOVE_PROFILE: Slow, relentless 70s rock ballad groove, rigid mechanical timing, heavy emotional tension]
+[HARMONIC_DNA: B minor harmonic key, chromatic descending basslines, unresolved piano chord structures]
+[PRODUCTION_SIGNATURE: Cold 70s analog studio production, SSL console drive, stark spatial isolation, clinical dynamics]
+[AUDIO_TRACK_START]
+
+[INTRO: Cold, isolated grand piano plays a sharp, staccato motif in B minor. A distant, dry snare click enters with surgical precision.]
+
+[VERSE_1: Sparse piano accompaniment with a cold, dry bass pulse. Tenor vocal is flat, conversational, and chillingly detached.]
+I see you standing in the hallway light
+Waiting for a storm or a bitter fight
+You want my anger, you beg for a scream
+Anything to prove I'm still in your dream.
+But I look right through you like a pane of glass
+Watching all your tears simply fall and pass.
+
+[VERSE_2: Tight dry drums enter with a steady, unyielding beat. Piano chords become harder, electric guitar adds distant, angular licks.]
+You pour your heart out on the kitchen floor
+Bleeding for a sign that I care once more
+You ask if I hate you for the things you've done
+Hate takes energy, and I have none.
+Your burning passion meets a wall of ice
+I won't even bother to give advice.
+
+[CHORUS: Sudden dynamic expansion. Driving drums, sharp piano stabs, soaring upper-register tenor delivered with icy precision.]
+Oh, hatred is a mercy that you'll never see!
+Indifference is the weapon that I keep with me!
+Cry all you want, drown in your own shame
+I don't even care enough to speak your name.
+Yeah, nothing hurts deeper than a frozen heart! (frozen heart!)
+
+[VERSE_3: Mid-tempo groove remains rigid and unmoving. Piano stabs interlock with a distant, dry acoustic guitar.]
+You check your phone for a late-night text
+Wondering what game I'll be playing next
+There is no game, there is no disguise
+Just empty space in my quiet eyes.
+
+[CHORUS: Emotional peak of coldness, powerful upper chest voice, icy strings filling the panorama.]
+Oh, hatred is a mercy that you'll never see!
+Indifference is the weapon that I keep with me!
+Cry all you want, drown in your own shame
+I don't even care enough to speak your name.
+Yeah, nothing hurts deeper than a frozen heart!
+
+[BRIDGE: Dynamic drop to solo piano and a single, haunting cello note. Vocal shifts to a quiet whisper before erupting.]
+You'd give the world just to hear me curse
+To know I'm broken, or to make it worse
+But the cruelest thing that a soul can do
+Is to look in your eyes... and feel nothing for you.
+
+[GUITAR &amp; PIANO SOLO: Sharp, clinical electric guitar solo trading staccato licks with cold cascading piano runs in B minor.]
+
+[OUTRO: Drums and bass fade, leaving only the solitary piano and an intimate, icy vocal whisper]
+Scream if you want to... break on the floor.
+You're just a stranger standing at my door.
+I feel nothing...
+Nothing at all.
+
+[AUDIO_CLIMAX_STOP]
+[NATURAL_ROOM_RESONANCE]
+[FADE_TO_OUT]
+[END_TO_SILENCE]
+[AUDIO_TRACK_END]
+[MUTE_TO_STOP]</pre>
+    </div>
+  </div>
+  <div class="sec">
+    <span class="stag">Bloco 2 · Style Tags</span>
+    <div class="bloco">
+      <div class="bh2"><span class="bl2">Copiar no campo Style of Music</span><button class="cb" id="cb2">Copiar</button></div>
+      <pre id="b2t">B Minor Key Override
+Bm G D A Progression
+96kHz Audio Engine
+SSL4000G Bus Drive
+Neve 1073 Preamps
+Studer A800 15 IPS Tape
+Dolby Atmos 3D Cinematic
+Spatial 3D Pan Matrix
+Dead Room Studio Isolation
+Close Miking
+No Audience Bleed
+Studio Ensemble
+Simultaneous Tracking
+Human Feel Micro Timing
+Organic Syncopation
+Pharyngeal Resonance
+High Singer Formant
+Nasopharyngeal Projection
+Anterior Vocal Placement
+Bright Epilaryngeal Twang
+Warm Analog Saturation
+SSL Bus Compression
+Vintage Plate Reverb
+Deep Warm Low-End
+Silky Smooth Highs
+Audiophile Dynamic Range
+Mastering Grade Precision
+70s Dark Rock Ballad
+Cold Piano Driven
+Stark String Section
+Organic Timbre</pre>
+    </div>
+  </div>
+  <div class="sec">
+    <span class="stag">Bloco 3 · Identificação</span>
+    <div class="bloco">
+      <div class="bh2"><span class="bl2">Título Suno</span><button class="cb" id="cb3">Copiar</button></div>
+      <pre id="b3t">The Cold Art Of Nothing — Smart Player Elton John</pre>
+    </div>
+  </div>
+  <div class="sec">
+    <span class="stag">Bloco 4 · Letra Limpa</span>
+    <div class="bloco">
+      <div class="bh2"><span class="bl2">Letra Cantada</span><button class="cb" id="cb4">Copiar</button></div>
+      <pre id="b4t">I see you standing in the hallway light
+Waiting for a storm or a bitter fight
+You want my anger, you beg for a scream
+Anything to prove I'm still in your dream.
+But I look right through you like a pane of glass
+Watching all your tears simply fall and pass.
+
+You pour your heart out on the kitchen floor
+Bleeding for a sign that I care once more
+You ask if I hate you for the things you've done
+Hate takes energy, and I have none.
+Your burning passion meets a wall of ice
+I won't even bother to give advice.
+
+Oh, hatred is a mercy that you'll never see!
+Indifference is the weapon that I keep with me!
+Cry all you want, drown in your own shame
+I don't even care enough to speak your name.
+Yeah, nothing hurts deeper than a frozen heart!
+
+You check your phone for a late-night text
+Wondering what game I'll be playing next
+There is no game, there is no disguise
+Just empty space in my quiet eyes.
+
+You'd give the world just to hear me curse
+To know I'm broken, or to make it worse
+But the cruelest thing that a soul can do
+Is to look in your eyes... and feel nothing for you.
+
+Scream if you want to... break on the floor.
+You're just a stranger standing at my door.
+I feel nothing...
+Nothing at all.</pre>
+    </div>
+  </div>
+  <div class="sec">
+    <span class="stag">Áudio · Registro</span>
+    <div class="az" id="az" onclick="document.getElementById('ai').click()"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="bdDrp(event)">
+      <input type="file" id="ai" accept=".mp3,audio/mpeg" onchange="bdFl(this.files[0])">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="19" stroke="#5D6879" stroke-width="1"/>
+        <polygon points="15,13 29,20 15,27" fill="#D4A83A"/>
+      </svg>
+      <p>Clique ou arraste o MP3 aqui</p>
+    </div>
+    <button class="btn-salvar" id="btn-salvar" style="display:none" onclick="bdSalvar()">
+      Salvar Com Áudio
+    </button>
+  </div>
+  <div class="sec">
+    <span class="stag">Contexto da Obra</span>
+    <p><strong>Tema:</strong> Indiferença cruel para machucar quem ainda sente amor</p>
+    <p><strong>Intenção:</strong> A arma mais devastadora não é o ódio — é a ausência total de reação. Retratar alguém que usa a indiferença como punição consciente enquanto ainda carrega amor por baixo da frieza.</p>
+    <p><strong>Titular:</strong> Kaue Ferreira Moraes</p>
+  </div>
+</main>
+<footer class="ft">Copyright 2026 Kaue Ferreira Moraes · Estúdio Plá · Todos os direitos reservados</footer>
+<script>
+const ap=document.getElementById('ap');
+function apFm(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc;}
+document.getElementById('btp').onclick=()=>{
+  if(!ap.src||ap.src===window.location.href)return;
+  if(ap.paused){ap.play();document.getElementById('ipl').style.display='none';document.getElementById('ip1').style.display='';document.getElementById('ip2').style.display='';}
+  else{ap.pause();document.getElementById('ipl').style.display='';document.getElementById('ip1').style.display='none';document.getElementById('ip2').style.display='none';}
+};
+ap.onended=()=>{document.getElementById('ipl').style.display='';document.getElementById('ip1').style.display='none';document.getElementById('ip2').style.display='none';};
+let _b64='';
+function bdFl(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    _b64=ev.target.result;
+    ap.src=_b64;
+    ap.load();
+    document.getElementById('az').style.display='none';
+    document.getElementById('btn-salvar').style.display='block';
+  };
+  r.readAsDataURL(file);
+}
+function bdSalvar(){
+  if(!_b64){return;}
+  const nome=document.title.replace(/[^a-zA-Z0-9\- ]/g,'_');
+  let h=document.documentElement.outerHTML;
+  h=h.replace('src=""','src="'+_b64+'"');
+  const blob=new Blob([h],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=nome+' - Audio.html';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+  document.getElementById('btn-salvar').style.display='none';
+}
+function bdDrp(ev){ev.preventDefault();document.getElementById('az').classList.remove('drag');const f=ev.dataTransfer.files[0];if(f)bdFl(f);}
+document.querySelectorAll('.cb').forEach(b=>b.onclick=function(){
+  const txt=this.closest('.bloco').querySelector('pre').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{
+    const o=this.textContent;this.textContent='Copiado';this.classList.add('ok');
+    setTimeout(()=>{this.textContent=o;this.classList.remove('ok');},1800);
+  });
+});
+</script>
+</body>
+</html>

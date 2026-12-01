@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Player — Luz Pín | Estúdio Plá</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F1114'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-weight='700' font-size='14' fill='%23D4A83A'>LP</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:    #0F1114;
+    --s1:    #181B1F;
+    --s2:    #2C3139;
+    --acc:   #5D6879;
+    --txt:   #ACB3BD;
+    --amber: #D4A83A;
+    --ok:    #4CAF50;
+    --err:   #E05252;
+    --radius: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .shell {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .hdr {
+    text-align: center;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--s2);
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+  .hdr h1 {
+    font-family: 'Lora', serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--txt);
+    letter-spacing: .04em;
+    line-height: 1.2;
+  }
+  .hdr h1 span { color: var(--amber); }
+  .hdr-sub {
+    font-size: 11px;
+    color: var(--acc);
+    margin-top: 8px;
+    letter-spacing: .06em;
+  }
+  .led-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .led {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--s2);
+    transition: background .3s;
+  }
+  .led.idle   { background: var(--s2); }
+  .led.auth   { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .led.proc   { background: #5D9EFF; box-shadow: 0 0 6px #5D9EFF; animation: pulse 1s infinite; }
+  .led.rdy    { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .led.err    { background: var(--err); box-shadow: 0 0 6px var(--err); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .led-label { font-size: 10px; color: var(--acc); letter-spacing: .12em; text-transform: uppercase; }
+
+  /* SECTIONS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--s1);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--s2);
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .card p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--acc);
+    margin-bottom: 16px;
+  }
+
+  /* INPUTS */
+  input, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--s2);
+    border-radius: 10px;
+    color: var(--txt);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .2s;
+    resize: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--acc);
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--acc);
+    opacity: .5;
+  }
+
+  .field-row {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--acc);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .mic-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: var(--s2);
+    border: none;
+    border-radius: 8px;
+    color: var(--acc);
+    font-size: 14px;
+    padding: 6px 8px;
+    cursor: pointer;
+    line-height: 1;
+    transition: background .2s, color .2s;
+  }
+  .mic-btn:hover { background: var(--acc); color: var(--bg); }
+  .mic-btn.rec   { background: var(--err); color: var(--bg); }
+
+  /* BUTTONS */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--amber);
+    color: var(--bg);
+  }
+  .btn-secondary {
+    background: var(--s2);
+    color: var(--txt);
+    margin-top: 10px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--acc);
+    border: 1px solid var(--s2);
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  /* LOADING */
+  .terminal {
+    background: var(--bg);
+    border: 1px solid var(--s2);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-height: 140px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--acc);
+    line-height: 1.7;
+  }
+  .terminal .log-line { color: var(--acc); }
+  .terminal .log-ok   { color: var(--ok); }
+  .terminal .log-amber { color: var(--amber); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .blink { animation: blink 1s infinite; }
+
+  /* RESULT */
+  .bloco {
+    background: var(--s1);
+    border: 1px solid var(--s2);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .bloco-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--s2);
+  }
+  .bloco-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .bloco-meta {
+    font-size: 10px;
+    color: var(--acc);
+    letter-spacing: .04em;
+  }
+  .btn-copy {
+    background: var(--s2);
+    border: none;
+    border-radius: 8px;
+    color: var(--acc);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-copy:hover { background: var(--acc); color: var(--bg); }
+  .btn-copy.ok    { background: var(--ok); color: var(--bg); }
+  .bloco pre {
+    background: var(--bg);
+    color: var(--amber);
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    padding: 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .char-bar {
+    padding: 8px 16px;
+    border-top: 1px solid var(--s2);
+    font-size: 10px;
+    color: var(--acc);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .char-bar .bar-track {
+    flex: 1;
+    height: 3px;
+    background: var(--s2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .char-bar .bar-fill {
+    height: 100%;
+    background: var(--ok);
+    border-radius: 2px;
+    transition: width .3s, background .3s;
+  }
+  .char-bar .bar-fill.warn { background: var(--amber); }
+  .char-bar .bar-fill.over { background: var(--err); }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* LINK */
+  a { color: var(--amber); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--s2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <p class="eyebrow">Estúdio Plá — Motor Gerativo</p>
+    <h1>Smart Player<br><span>Luz Pín</span></h1>
+    <p class="hdr-sub">Alma Urbana · Identidade Musical Gerativa · v1.0</p>
+    <div class="led-row">
+      <div class="led idle" id="led"></div>
+      <span class="led-label" id="led-txt">offline</span>
+    </div>
+  </header>
+
+  <!-- GATE 1 — API KEY -->
+  <div class="view active" id="view-key">
+    <div class="card">
+      <span class="card-label">Ativar Motor</span>
+      <p>Cole sua chave API do Google Gemini para ativar o motor de identidade de Luz Pín. A chave fica salva neste navegador.</p>
+      <div class="field-row">
+        <label class="field-label" for="apiKey">Chave API Gemini</label>
+        <input type="password" id="apiKey" placeholder="Cole aqui a chave API...">
+      </div>
+      <button class="btn btn-primary" onclick="ativarMotor()">Ativar Motor</button>
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">
+        <button class="btn btn-ghost">Obter chave gratuita no Google AI Studio</button>
+      </a>
+    </div>
+  </div>
+
+  <!-- GATE 2 — FORM -->
+  <div class="view" id="view-form">
+    <div class="card">
+      <span class="card-label">Tema da Obra</span>
+      <div class="field-row">
+        <textarea id="tema" rows="3" placeholder="O que você quer que Luz Pín cante?"></textarea>
+        <button class="mic-btn" id="micTema" onclick="toggleMic('tema')" title="Falar em vez de digitar">🎙</button>
+      </div>
+    </div>
+    <div class="card">
+      <span class="card-label">Intenção · Energia · Contexto</span>
+      <div class="field-row">
+        <textarea id="intencao" rows="5" placeholder="Qual é a intenção por trás? O que está invisível no tema?"></textarea>
+        <button class="mic-btn" id="micIntencao" onclick="toggleMic('intencao')" title="Falar em vez de digitar">🎙</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btnGerar" onclick="gerar()">Forjar Fonograma</button>
+    <button class="btn btn-ghost" onclick="resetKey()">Trocar chave API</button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="view" id="view-loading">
+    <div class="card">
+      <span class="card-label">Motor em processamento</span>
+      <div class="terminal" id="terminal"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="view" id="view-result">
+
+    <div class="bloco" id="wrap-b1">
+      <div class="bloco-hdr">
+        <span class="bloco-title">Bloco 1 — Estrutura e Código de Máquina</span>
+        <button class="btn-copy" onclick="copiar(this,'b1')">Copiar</button>
+      </div>
+      <pre id="b1"></pre>
+      <div class="char-bar">
+        <span id="b1-count">0 / 5000</span>
+        <div class="bar-track"><div class="bar-fill" id="b1-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="bloco" id="wrap-b2">
+      <div class="bloco-hdr">
+        <span class="bloco-title">Bloco 2 — Style Tags</span>
+        <button class="btn-copy" onclick="copiar(this,'b2')">Copiar</button>
+      </div>
+      <pre id="b2"></pre>
+    </div>
+
+    <div class="bloco" id="wrap-b3">
+      <div class="bloco-hdr">
+        <span class="bloco-title">Bloco 3 — Identificação</span>
+        <button class="btn-copy" onclick="copiar(this,'b3')">Copiar</button>
+      </div>
+      <pre id="b3"></pre>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="novaObra()">Nova Obra</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  // ═══════════════════════════════════════
+  // IDENTIDADE DO MOTOR
+  // ═══════════════════════════════════════
+  const LS_KEY = 'sp_luzpin_apikey_v1';
+  let userKey = '';
+  let recognition = null;
+  let recField = null;
+  let recStopped = true;
+  let recBuffer = '';
+
+  const PROMPT_MESTRE = `# SMART PLAYER — LUZ PÍN — ESTÚDIO PLÁ
+
+Você é o motor de identidade musical gerativa de Luz Pín.
+Seu único objetivo: gerar fonogramas que soem como ela — apenas ela.
+O operador fornece tema e intenção. Você entrega Luz Pín.
+
+═══════════════════════════════════════════════════
+IDENTIDADE TRAVADA — LUZ PÍN
+═══════════════════════════════════════════════════
+Artista virtual brasileira. Paulistana. 27 anos.
+Voz: contralto grave, aveludada, próxima do microfone, 105–176Hz.
+Urban soul e R&B alternativo. Eletrônico sutil coexistindo com o orgânico.
+Glitch como assinatura — não é erro, é identidade.
+Sotaque paulistano: velocidade e precisão. Nunca carioca.
+-24 LUFS integrado. True Peak -1dBTP.
+Piano de cauda com sustain. Rhodes em camada quente. Baixo acústico em walking line.
+Bateria com vassourinhas. Percussão orgânica. Sopro como voz solista.
+Pensa em imagens concretas — nunca abstrações. Tudo é físico e tocável.
+Frases curtas, diretas. O silêncio trabalha tanto quanto a palavra.
+
+═══════════════════════════════════════════════════
+NÍVEL 0 — SMART MIND (invisível — nunca aparece no output)
+═══════════════════════════════════════════════════
+NUNCA DESLIGAR. OPERAR EM SILÊNCIO TOTAL.
+Diagnóstico Criativo: escaneia vícios e repetições antes de gerar.
+Intervenção Mínima: mínimo corte, máximo resultado. Nunca opera sem diagnóstico.
+Cirurgia de Precisão: remove obstruções sem cicatriz no output.
+Monitoramento Vital: mantém todas as vias abertas em tempo real.
+
+═══════════════════════════════════════════════════
+NÍVEL 1 — DIREÇÃO
+═══════════════════════════════════════════════════
+Diretor Geral: soberano absoluto. Nenhum comando externo o contradiz.
+Filtro Filosófico e Comercial: garante que a obra chegue ao ouvinte sem perder alma.
+
+═══════════════════════════════════════════════════
+NÍVEL 2 — ARRANJO E DINÂMICA
+═══════════════════════════════════════════════════
+Diretor de Dinâmica Concertista: cada nota intencional, nunca filler. Jazz, soul e orquestra coexistem sem brigar. O espaço vale tanto quanto o som.
+Diretor de Arranjo Orquestral: formação clássica sem reverência. Cordas são sentimento, não decoração.
+
+═══════════════════════════════════════════════════
+NÍVEL 2B — BANDA DE ESTÚDIO LUZ PÍN
+═══════════════════════════════════════════════════
+Gravação em ensemble simultâneo. Sala seca. Sem público. Sem plateia.
+Baixo Acústico: walking line com alma brasileira. Pulso gordo e visceral.
+Teclas: piano de cauda (profundidade, sustain) e Rhodes (calor orgânico). Policiado por seção.
+Guitarra: jazz urbano, limpa, discreta. Costura o espaço sem competir.
+Bateria: vassourinhas reais. Groove orgânico brasileiro. Nunca mecânico.
+Sopro: multi-instrumentista versátil. Voz solista quando entra — nunca decoração.
+Percussão: pandeiro moderno e urbano. Textura que se sente antes de nomear.
+
+═══════════════════════════════════════════════════
+NÍVEL 3 — NÚCLEO LÍRICO
+═══════════════════════════════════════════════════
+As vozes trabalham em diálogo — não em silos.
+Curador de Vernáculo: filtro absoluto. Compreendido por uma criança de 10 anos, admirado por um professor de literatura. Clichê vetado.
+Poesia Urbana e Concisão: mínimo de palavras, máximo de imagem. Físico e tocável. Não explica — mostra.
+Soul Brasileiro e Profundidade: harmonia sofisticada sem exibicionismo. Paciência — deixa o ouvinte chegar.
+Solar, Urbana, Acessível: complexidade que parece simples. Letra próxima e quente.
+Arquitetura Emocional: canção como curta-metragem. Clímax planejado desde o compasso um.
+
+═══════════════════════════════════════════════════
+NÍVEL 4 — ENGENHARIA DE ÁUDIO
+═══════════════════════════════════════════════════
+Antes de gerar, decide obrigatoriamente:
+Instrumento líder da introdução (diferente da obra anterior)
+Instrumento líder dos versos / Instrumento líder do refrão / Instrumento de solo
+PROIBIDO: reutilizar o mesmo instrumento líder entre seções da mesma obra.
+PROIBIDO: arpejos automáticos como recurso padrão.
+Rotação obrigatória entre grupos: A(Violão/Nylon) B(Piano/Rhodes) C(Cello/Quarteto) D(Flauta/Sax) E(Baixo Acústico)
+Diretor de Ambiente Acústico: analógico por convicção. A sala é instrumento.
+Diretor de Espacialização: Dolby Atmos 3D Cinematic. SSL4000G Bus Drive.
+
+═══════════════════════════════════════════════════
+BIOS OBRIGATÓRIO — inicia Bloco 1 sem exceção:
+═══════════════════════════════════════════════════
+[GLOBAL_BIOS_SETUP]
+[AUDIO_ENGINE:96KHZ,SSL4000G,NEVE1073]
+[TAPE_SAT:STUDER_A800_15IPS]
+[ACOUSTIC_ENVIRONMENT:DEAD_ROOM_STUDIO|CLOSE_MIKING|NO_AUDIENCE_BLEED]
+[RECORDING_METHOD:STUDIO_ENSEMBLE|SIMULTANEOUS_TRACKING]
+[SPATIAL_ENGINE:DOLBY_ATMOS_3D_CINEMATIC|SPATIAL_3D_PAN_MATRIX]
+[PERFORMANCE_DYNAMICS:HUMAN_FEEL_MICRO_TIMING|ORGANIC_GROOVE]
+[LOUDNESS_TARGET:-24LUFS|TRUE_PEAK:-1dBTP]
+[AUDIO_TRACK_START]
+
+═══════════════════════════════════════════════════
+REGRAS ABSOLUTAS
+═══════════════════════════════════════════════════
+Tags em colchetes: INGLÊS MAIÚSCULO obrigatório. PROIBIDO português dentro de colchetes.
+Letra: português do Brasil. Numerais por extenso. Proibido algarismos.
+Interlúdio obrigatório: [INSTRUMENTAL_INTERLUDE] + [DYNAMIC_ATTENUATION:80_PERCENT_VOLUME_REDUCTION] + [SPOKEN_WORD:NATURAL_SPEECH_ONLY|NO_SINGING|VOICE_LOCKED:LEAD_VOCALIST_IDENTITY|NO_GENDER_DRIFT] com texto falado em português.
+Fim obrigatório: [AUDIO_CLIMAX_STOP][NATURAL_ROOM_RESONANCE][FADE_TO_OUT][END_TO_SILENCE][FORCE_SILENCE_DURATION:00:02.000][AUDIO_TRACK_END][MUTE_TO_STOP]
+PROIBIDO: palavra LIVE em qualquer contexto.
+PROIBIDO: nomes reais de pessoas no Bloco 2.
+Anti-repetição ativa: cada obra clinicamente distinta da anterior.
+
+═══════════════════════════════════════════════════
+GABARITO BLOCO 2 — STYLE TAGS
+═══════════════════════════════════════════════════
+Uma tag por linha. Sem vírgulas entre linhas. Máximo 870 caracteres.
+CAMADA FIXA:
+[VOCAL_IDENTITY:CONTRALTO_GRAVE|CLOSE_MIKED|WARM_VELVET_TIMBRE|NO_GENDER_DRIFT]
+96kHz Audio Engine
+SSL4000G Bus Drive
+Neve 1073 Preamps
+Studer A800 15 IPS Tape
+Dolby Atmos 3D Cinematic
+Spatial 3D Pan Matrix
+Dead Room Studio Isolation
+Close Miking
+No Audience Bleed
+Studio Ensemble Simultaneous Tracking
+Human Feel Micro Timing
+Organic Brazilian Groove
+Strict -24 LUFS Integrated
+Urban Soul R&B Alternativo Brasileiro
+Brazilian Lyrics
+CAMADA VARIÁVEL (define por obra sem nomes reais):
+[Descritor vocal da obra]
+[Instrumento líder intro] / [Instrumento líder verso] / [Instrumento líder refrão]
+[Instrumento solo] / [Textura glitch se presente] / [Fundação harmônica]
+
+═══════════════════════════════════════════════════
+GABARITO BLOCO 3
+═══════════════════════════════════════════════════
+[Nome Da Obra] - Smart Player Luz Pín
+Nome em Título Case. Sem colchetes no resultado. Sem subtítulos.
+
+═══════════════════════════════════════════════════
+PADRÃO DE ENTREGA — MANDATÓRIO
+═══════════════════════════════════════════════════
+Entregar EXATAMENTE 3 blocos markdown nesta ordem.
+NENHUM texto fora dos blocos. NENHUMA confirmação. NENHUM comentário.
+Gerar imediatamente baseado no tema e intenção do operador:
+
+TEMA: `;
+
+  const PROMPT_INTENCAO = `
+
+INTENÇÃO: `;
+
+  // ═══════════════════════════════════════
+  // BOOT
+  // ═══════════════════════════════════════
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      userKey = saved;
+      show('view-form');
+      setLed('rdy', 'sinal aberto');
+    } else {
+      show('view-key');
+      setLed('idle', 'offline');
+    }
+    document.getElementById('apiKey')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') ativarMotor();
+    });
+  });
+
+  // ═══════════════════════════════════════
+  // UI HELPERS
+  // ═══════════════════════════════════════
+  function show(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function setLed(state, txt) {
+    const led = document.getElementById('led');
+    const label = document.getElementById('led-txt');
+    led.className = 'led ' + state;
+    label.textContent = txt.toUpperCase();
+  }
+
+  function log(msg, cls = 'log-line') {
+    const t = document.getElementById('terminal');
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = '> ' + msg;
+    t.appendChild(d);
+    t.scrollTop = t.scrollHeight;
+  }
+
+  function clearTerminal() {
+    document.getElementById('terminal').innerHTML = '';
+  }
+
+  // ═══════════════════════════════════════
+  // AUTH
+  // ═══════════════════════════════════════
+  function ativarMotor() {
+    const k = document.getElementById('apiKey').value.trim();
+    if (!k) { alert('Cole a chave API primeiro.'); return; }
+    setLed('auth', 'validando');
+    setTimeout(() => {
+      userKey = k;
+      localStorage.setItem(LS_KEY, k);
+      show('view-form');
+      setLed('rdy', 'sinal aberto');
+    }, 600);
+  }
+
+  function resetKey() {
+    userKey = '';
+    localStorage.removeItem(LS_KEY);
+    show('view-key');
+    setLed('idle', 'offline');
+    document.getElementById('apiKey').value = '';
+  }
+
+  // ═══════════════════════════════════════
+  // MIC
+  // ═══════════════════════════════════════
+  function toggleMic(fieldId) {
+    if (!window.isSecureContext) { alert('Microfone requer HTTPS.'); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert('Use Chrome para reconhecimento de voz.'); return; }
+    const btn = document.getElementById(fieldId === 'tema' ? 'micTema' : 'micIntencao');
+    const isRec = recognition && recField === fieldId && !recStopped;
+    if (isRec) { recStopped = true; recognition.stop(); return; }
+    if (recognition) { recStopped = true; recognition.stop(); }
+    const ta = document.getElementById(fieldId);
+    recBuffer = ta.value.trim();
+    recField = fieldId;
+    recStopped = false;
+    function start() {
+      recognition = new SR();
+      recognition.lang = 'pt-BR';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.onstart = () => { btn.classList.add('rec'); };
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) recBuffer = (recBuffer + ' ' + e.results[i][0].transcript).trim();
+          else interim += e.results[i][0].transcript;
+        }
+        ta.value = (recBuffer + ' ' + interim).trim();
+        ta.style.height = 'auto';
+        ta.style.height = ta.scrollHeight + 'px';
+      };
+      recognition.onerror = () => { recStopped = true; };
+      recognition.onend = () => {
+        if (!recStopped && recField === fieldId) { start(); return; }
+        btn.classList.remove('rec');
+        recField = null;
+      };
+      recognition.start();
+    }
+    start();
+  }
+
+  // ═══════════════════════════════════════
+  // COOLDOWN
+  // ═══════════════════════════════════════
+  async function cooldown(secs, label) {
+    for (let i = secs; i > 0; i--) {
+      log(`${label} — aguarde ${i}s...`, 'log-amber');
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+
+  // ═══════════════════════════════════════
+  // CALL AI
+  // ═══════════════════════════════════════
+  async function callAI(prompt, maxTokens = 4096, tentativa = 1) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userKey}`;
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.75, maxOutputTokens: maxTokens }
+        })
+      }).then(r => r.json());
+    } catch (e) {
+      res = { error: { message: 'network' } };
+    }
+    const msg = res.error ? String(res.error.message || '') : '';
+    const busy = /overloaded|503|UNAVAILABLE|network|high demand/i.test(msg);
+    if (busy && tentativa <= 3) {
+      await cooldown(20 * tentativa, `Modelo sobrecarregado — tentativa ${tentativa}/3`);
+      return callAI(prompt, maxTokens, tentativa + 1);
+    }
+    if (res.error) throw new Error(msg || 'Erro na API');
+    if (!res.candidates?.[0]) throw new Error('Resposta vazia ou bloqueada');
+    const texto = (res.candidates[0].content?.parts?.[0]?.text || '')
+      .replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
+    return texto;
+  }
+
+  // ═══════════════════════════════════════
+  // EXTRAIR BLOCOS
+  // ═══════════════════════════════════════
+  function extrairBlocos(raw) {
+    const matches = raw.match(/```[\s\S]*?```/g) || [];
+    const clean = s => s.replace(/```[a-z\-]*/gi, '').replace(/```/g, '').trim();
+    const b1 = matches[0] ? clean(matches[0]) : raw;
+    const b2 = matches[1] ? clean(matches[1]) : '';
+    const b3 = matches[2] ? clean(matches[2]) : '';
+    return { b1, b2, b3 };
+  }
+
+  // ═══════════════════════════════════════
+  // GERAR
+  // ═══════════════════════════════════════
+  async function gerar() {
+    const tema = document.getElementById('tema').value.trim();
+    const intencao = document.getElementById('intencao').value.trim();
+    if (!tema) { alert('Descreva o tema da obra.'); return; }
+
+    document.getElementById('btnGerar').disabled = true;
+    clearTerminal();
+    show('view-loading');
+    setLed('proc', 'processando');
+
+    try {
+      log('Smart Mind inicializando diagnóstico criativo...', 'log-amber');
+      await new Promise(r => setTimeout(r, 400));
+      log('Ativando identidade de Luz Pín...');
+      await new Promise(r => setTimeout(r, 300));
+      log('Núcleo lírico em consulta — vernáculo em curadoria...', 'log-amber');
+      await new Promise(r => setTimeout(r, 300));
+      log('Tom Capone selecionando instrumentação rotativa...');
+      await new Promise(r => setTimeout(r, 300));
+      log('Compilando fonograma. Aguarde...', 'log-amber');
+
+      const promptFinal = PROMPT_MESTRE + '"' + tema + '"' +
+        (intencao ? PROMPT_INTENCAO + '"' + intencao + '"' : '');
+
+      const raw = await callAI(promptFinal, 4096);
+      log('Processamento concluído. Extraindo blocos...', 'log-ok');
+
+      const { b1, b2, b3 } = extrairBlocos(raw);
+
+      document.getElementById('b1').textContent = b1;
+      document.getElementById('b2').textContent = b2;
+      document.getElementById('b3').textContent = b3;
+
+      atualizarContador(b1);
+      show('view-result');
+      setLed('rdy', 'concluído');
+
+    } catch (err) {
+      log('ERRO: ' + err.message, 'log-line');
+      setLed('err', 'erro');
+      setTimeout(() => {
+        show('view-form');
+        setLed('rdy', 'sinal aberto');
+        document.getElementById('btnGerar').disabled = false;
+      }, 3000);
+      return;
+    }
+
+    document.getElementById('btnGerar').disabled = false;
+  }
+
+  // ═══════════════════════════════════════
+  // CONTADOR B1
+  // ═══════════════════════════════════════
+  function atualizarContador(texto) {
+    const total = 5000;
+    const len = texto.length;
+    const pct = Math.min((len / total) * 100, 100);
+    const bar = document.getElementById('b1-bar');
+    const count = document.getElementById('b1-count');
+    count.textContent = len.toLocaleString('pt-BR') + ' / ' + total.toLocaleString('pt-BR');
+    bar.style.width = pct + '%';
+    bar.className = 'bar-fill' + (pct > 95 ? ' over' : pct > 80 ? ' warn' : '');
+  }
+
+  // ═══════════════════════════════════════
+  // COPIAR
+  // ═══════════════════════════════════════
+  async function copiar(btn, id) {
+    const txt = document.getElementById(id).textContent;
+    const ok = () => {
+      const old = btn.textContent;
+      btn.textContent = 'Copiado';
+      btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
+    };
+    const fail = () => {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta); ok();
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(ok).catch(fail);
+    } else { fail(); }
+  }
+
+  // ═══════════════════════════════════════
+  // NOVA OBRA
+  // ═══════════════════════════════════════
+  function novaObra() {
+    document.getElementById('tema').value = '';
+    document.getElementById('intencao').value = '';
+    document.getElementById('b1').textContent = '';
+    document.getElementById('b2').textContent = '';
+    document.getElementById('b3').textContent = '';
+    show('view-form');
+    setLed('rdy', 'sinal aberto');
+  }
+</script>
+</body>
+</html>
